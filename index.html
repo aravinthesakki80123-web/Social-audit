@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJ Labs Premium Entrance</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #000; font-family: 'Orbitron', sans-serif; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; color: white; perspective: 1000px; }
+        .container { text-align: center; z-index: 10; }
+        .enter-btn { position: relative; padding: 20px 60px; font-size: 24px; font-weight: 900; text-transform: uppercase; letter-spacing: 5px; color: #fff; background: none; border: 4px solid #00f2ff; border-radius: 5px; cursor: pointer; transition: 0.3s; box-shadow: 0 0 15px rgba(0, 242, 255, 0.5), inset 0 0 15px rgba(0, 242, 255, 0.5); text-shadow: 0 0 10px #00f2ff; }
+        .enter-btn:hover { box-shadow: 0 0 50px rgba(0, 242, 255, 1), inset 0 0 20px rgba(0, 242, 255, 1); animation: glitch 0.3s infinite; }
+        @keyframes glitch { 0% { text-shadow: 2px 0 red, -2px 0 blue; } 50% { text-shadow: -2px 0 red, 2px 0 blue; transform: translate(2px, 0); } 100% { text-shadow: 2px 0 red, -2px 0 blue; transform: translate(-2px, 0); } }
+        .logo-img { width: 350px; filter: drop-shadow(0 0 30px #00f2ff); opacity: 0; transform: scale(1.5) translateZ(-500px); }
+        .cinematic-reveal { animation: cinematicIn 1.5s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        @keyframes cinematicIn { 0% { opacity: 0; transform: scale(1.5) translateZ(-500px); filter: blur(20px); } 100% { opacity: 1; transform: scale(1) translateZ(0); filter: blur(0px); } }
+        .reveal-text { font-size: 32px; font-weight: 900; margin-top: 20px; background: linear-gradient(90deg, #fff, #00f2ff, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; opacity: 0; }
+        .text-fade-in { animation: textFadeIn 1s 1s forwards; }
+        @keyframes textFadeIn { to { opacity: 1; } }
+        .dj-forever-text { font-size: 50px; font-weight: 900; color: #ff0055; text-transform: uppercase; text-shadow: 0 0 20px #ff0055; opacity: 0; }
+        .neon-vibrate { animation: neonVibrate 1s ease-out forwards, flicker 0.2s infinite 1s; }
+        @keyframes neonVibrate { 0% { opacity: 0; transform: scale(0.5); letter-spacing: 20px; } 100% { opacity: 1; transform: scale(1); letter-spacing: 5px; } }
+        @keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+        .estimate-btn { padding: 20px 60px; font-size: 24px; font-weight: 900; text-transform: uppercase; color: #000; background: #00ff88; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 30px rgba(0, 255, 136, 0.7); opacity: 0; transition: 0.4s; }
+        .btn-fade-in { animation: textFadeIn 1s forwards; }
+        .hidden { display: none; }
+        .fade-out { animation: fadeOut 0.8s forwards; }
+        @keyframes fadeOut { to { opacity: 0; transform: scale(1.2); filter: blur(10px); } }
+        #particle-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="container">
+        <div id="step1"><button class="enter-btn" onclick="runSequence()">ENTER SYSTEM</button></div>
+        <div id="step2" class="hidden">
+            <img src="https://i.ibb.co/GfLwpgxL/file-000000001d2472088e690ad719d5b78d.png" class="logo-img" id="logoImg">
+            <h1 class="reveal-text" id="revealText">Welcome to DJ Labs</h1>
+        </div>
+        <div id="step3" class="hidden"><h1 class="dj-forever-text" id="foreverText">DJ FOREVER<br>IN EVERYWHERE</h1></div>
+        <div id="step4" class="hidden"><button class="estimate-btn" id="estimateBtn" onclick="window.location.href='homepage.html'">INITIALIZE</button></div>
+    </div>
+    <script>
+        function runSequence() {
+            document.getElementById('step1').classList.add('fade-out');
+            setTimeout(() => {
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('logoImg').classList.add('cinematic-reveal');
+                document.getElementById('revealText').classList.add('text-fade-in');
+                setTimeout(() => {
+                    document.getElementById('step2').classList.add('fade-out');
+                    setTimeout(() => {
+                        document.getElementById('step2').classList.add('hidden');
+                        document.getElementById('step3').classList.remove('hidden');
+                        document.getElementById('foreverText').classList.add('neon-vibrate');
+                        setTimeout(() => {
+                            document.getElementById('step3').classList.add('fade-out');
+                            setTimeout(() => {
+                                document.getElementById('step3').classList.add('hidden');
+                                document.getElementById('step4').classList.remove('hidden');
+                                document.getElementById('estimateBtn').classList.add('btn-fade-in');
+                            }, 800);
+                        }, 3000);
+                    }, 800);
+                }, 3000);
+            }, 800);
+        }
+        // Particle Logic (Condensed)
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let p = [];
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            if(p.length < 50) p.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, s:Math.random()*2, vx:Math.random()-0.5, vy:Math.random()-0.5});
+            p.forEach((i, idx) => {
+                i.x+=i.vx; i.y+=i.vy; ctx.fillStyle="#00f2ff"; ctx.beginPath(); ctx.arc(i.x,i.y,i.s,0,Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        } animate();
+    </script>
+</body>
+</html>

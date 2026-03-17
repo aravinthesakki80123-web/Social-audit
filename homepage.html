@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
+<title>AuditPro HR — Compliance Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050810;--s1:#080D1A;--s2:#0C1220;--s3:#101828;--card:#0A0F1E;--card2:#0F1628;
+  --tx:#F0F4FF;--tx2:#8B9EC4;--tx3:#3D4F6E;--tx4:#1E2A40;
+  --red:#FF4444;--rg:rgba(255,68,68,.3);--rb:rgba(255,68,68,.1);
+  --grn:#00D084;--gg:rgba(0,208,132,.25);--gb:rgba(0,208,132,.1);
+  --amb:#FFB800;--ab:rgba(255,184,0,.1);
+  --blu:#4488FF;--bb:rgba(68,136,255,.12);
+  --pur:#A855F7;--pb:rgba(168,85,247,.1);
+  --tel:#00C9B1;--tb:rgba(0,201,177,.1);
+  --gld:#F5C842;--gdb:rgba(245,200,66,.1);
+  --r:8px;--rl:12px;--rx:16px;
+  --fh:'Outfit',sans-serif;--fm:'JetBrains Mono',monospace;
+  --sh:0 4px 24px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-family:var(--fh);background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;max-width:100vw;}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:10px}
+button{cursor:pointer;font-family:var(--fh)}input,select,textarea{font-family:var(--fh)}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+#loginScreen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 30%,rgba(255,68,68,.08),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(68,136,255,.06),transparent 60%)}
+.login-box{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:36px 32px;width:100%;max-width:400px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);border-radius:20px 20px 0 0}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;justify-content:center}
+.login-ico{width:48px;height:48px;background:linear-gradient(135deg,var(--red),#FF6B6B);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 8px 24px var(--rg)}
+.login-brand{font-size:22px;font-weight:900;color:var(--tx)}
+.login-err{background:var(--rb);border:1px solid rgba(255,68,68,.3);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--red);margin-bottom:14px;display:none}
+.login-plan{text-align:center;margin-top:20px;padding:12px;background:var(--s2);border-radius:var(--r);border:1px solid rgba(255,255,255,.06)}
+
+/* ACTIVATE */
+#activateScreen{position:fixed;inset:0;background:var(--bg);z-index:999;display:none;align-items:center;justify-content:center;padding:16px}
+.activate-box{background:var(--card);border:1px solid rgba(245,200,66,.2);border-radius:20px;padding:32px;width:100%;max-width:420px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+
+/* ADMIN PANEL */
+#adminPanel{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(10px)}
+.admin-box{background:var(--card);border:2px solid rgba(255,68,68,.3);border-radius:20px;width:100%;max-width:780px;padding:24px;margin:20px auto;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+
+/* CLIENT FORM */
+#clientForm{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(8px)}
+.client-box{background:var(--card);border:1px solid rgba(68,136,255,.2);border-radius:20px;width:100%;max-width:640px;padding:24px;max-height:95vh;overflow-y:auto}
+
+/* MAIN */
+#appShell{display:none}
+#appShell.show{display:flex;min-height:100vh}
+.sidebar{width:230px;flex-shrink:0;background:var(--s1);border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.main-area{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh;min-width:0;overflow-x:hidden}
+.topbar{background:rgba(8,13,26,.96);border-bottom:1px solid rgba(255,255,255,.06);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:50;backdrop-filter:blur(20px)}
+.content-area{padding:16px;flex:1;min-width:0;overflow-x:hidden}
+.page{display:none;animation:fadeUp .3s ease}.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* SIDEBAR */
+.sb-brand{padding:14px 12px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px}
+.sb-ico{width:34px;height:34px;background:linear-gradient(135deg,var(--red),#FF6B6B);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 4px 12px var(--rg)}
+.sb-title{font-size:15px;font-weight:800;color:var(--tx)}
+.sb-sub{font-size:10px;color:var(--tx3)}
+.sb-sec{padding:11px 13px 4px;font-size:10px;font-weight:700;color:var(--tx4);text-transform:uppercase;letter-spacing:2px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;margin:1px 6px;border-radius:var(--r);cursor:pointer;font-size:12.5px;font-weight:500;color:var(--tx3);transition:all .18s}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--tx2)}
+.nav-item.on{background:rgba(255,68,68,.12);color:var(--red);border:1px solid rgba(255,68,68,.2)}
+.nav-ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.lock-item{opacity:.4;cursor:default!important}
+.lock-item:hover{background:transparent!important;color:var(--tx3)!important}
+.sb-foot{margin-top:auto;padding:10px 6px;border-top:1px solid rgba(255,255,255,.06)}
+.user-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r)}
+.user-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--red),#FF6B6B);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+
+/* TOPBAR */
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:6px}
+.hamburger span{width:20px;height:2px;background:var(--tx2);border-radius:2px;transition:.3s}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99}
+.live-pulse{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,208,132,.4)}50%{opacity:.7;box-shadow:0 0 0 5px transparent}}
+.tier-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.premium-badge{background:var(--gdb);border:1px solid rgba(245,200,66,.3);color:var(--gld)}
+.free-badge{background:var(--rb);border:1px solid rgba(255,68,68,.2);color:var(--red)}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:15px;position:relative;overflow:hidden;transition:border-color .2s}
+.card:hover{border-color:rgba(255,255,255,.1)}
+.card-t{font-size:13px;font-weight:700;color:var(--tx);display:flex;align-items:center;gap:7px;margin-bottom:13px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:13px;position:relative;overflow:hidden;transition:all .2s;cursor:pointer}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat.r::before{background:linear-gradient(90deg,var(--red),transparent)}
+.stat.g::before{background:linear-gradient(90deg,var(--grn),transparent)}
+.stat.b::before{background:linear-gradient(90deg,var(--blu),transparent)}
+.stat.a::before{background:linear-gradient(90deg,var(--amb),transparent)}
+.stat.p::before{background:linear-gradient(90deg,var(--pur),transparent)}
+.stat.t::before{background:linear-gradient(90deg,var(--tel),transparent)}
+.st-lb{font-size:10px;color:var(--tx3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.st-vl{font-size:24px;font-weight:800;color:var(--tx);line-height:1}
+.st-sb{font-size:10px;color:var(--tx3);margin-top:2px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:var(--r);font-size:12.5px;font-weight:600;cursor:pointer;border:none;font-family:var(--fh);transition:all .2s;white-space:nowrap}
+.btn-r{background:linear-gradient(135deg,var(--red),#FF6B6B);color:#fff;box-shadow:0 4px 14px var(--rg)}
+.btn-r:hover{transform:translateY(-1px)}
+.btn-g{background:linear-gradient(135deg,var(--grn),#00A86B);color:#000;font-weight:700}
+.btn-s{background:var(--s2);color:var(--tx2);border:1px solid rgba(255,255,255,.08)}
+.btn-s:hover{background:var(--s3);color:var(--tx)}
+.btn-gd{background:linear-gradient(135deg,var(--gld),#D4A020);color:#000;font-weight:800}
+.btn-p{background:linear-gradient(135deg,var(--pur),#7C3AED);color:#fff}
+.btn-b{background:linear-gradient(135deg,var(--blu),#2255CC);color:#fff}
+.btn-sm{padding:5px 11px;font-size:11px}
+.btn-lg{padding:12px 22px;font-size:14px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600}
+.bg-r{background:var(--rb);color:var(--red)}.bg-g{background:var(--gb);color:var(--grn)}.bg-b{background:var(--bb);color:var(--blu)}.bg-a{background:var(--ab);color:var(--amb)}.bg-p{background:var(--pb);color:var(--pur)}.bg-t{background:var(--tb);color:var(--tel)}.bg-y{background:rgba(255,255,255,.07);color:var(--tx3)}.bg-gd{background:var(--gdb);color:var(--gld)}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fg label{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{padding:9px 12px;border:1.5px solid rgba(255,255,255,.08);border-radius:var(--r);font-size:13px;outline:none;background:var(--s2);color:var(--tx);transition:all .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--red);background:var(--s3)}
+.fg textarea{resize:vertical;min-height:72px}
+.fg select option{background:var(--s2);color:var(--tx)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:var(--rl);border:1px solid rgba(255,255,255,.06)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:9px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:var(--s2);color:var(--tx3);text-align:left;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--tx2);vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(255,255,255,.02)}
+
+/* PROGRESS */
+.pb-wrap{background:var(--s2);border-radius:20px;height:5px;overflow:hidden}
+.pb{height:100%;border-radius:20px;transition:width .6s ease}
+.pb-r{background:linear-gradient(90deg,var(--red),#FF8080)}.pb-g{background:linear-gradient(90deg,var(--grn),#40FFB0)}.pb-a{background:linear-gradient(90deg,var(--amb),#FFD040)}
+
+/* ACCORDION */
+.acc{border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);overflow:hidden;margin-bottom:7px}
+.acc-head{background:var(--s2);padding:10px 13px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--tx);transition:background .2s;user-select:none;border-left:3px solid transparent}
+.acc-head:hover,.acc-head.open{background:var(--s3)}
+.acc-arr{transition:transform .3s;font-size:11px;color:var(--tx3)}
+.acc-head.open .acc-arr{transform:rotate(180deg)}
+.acc-body{display:none;background:var(--card)}.acc-body.open{display:block}
+
+/* CHECKLIST */
+.chk-row{display:flex;align-items:flex-start;gap:9px;padding:9px 13px;border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s}
+.chk-row:last-child{border-bottom:none}
+.chk-row:hover{background:var(--card2)}
+.crit-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:6px;box-shadow:0 0 5px var(--rg)}
+.norm-dot{width:6px;height:6px;border-radius:50%;background:var(--tx4);flex-shrink:0;margin-top:6px}
+.chk-q{flex:1;min-width:0}
+.chk-txt{font-size:12px;color:var(--tx);font-weight:500;line-height:1.5}
+.chk-ref{font-size:10px;color:var(--tx3);margin-top:2px}
+.status-btn{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;border:none;cursor:pointer;min-width:48px;text-align:center;transition:all .15s}
+.st-p{background:rgba(255,255,255,.07);color:var(--tx3)}.st-ok{background:var(--gb);color:var(--grn)}.st-f{background:var(--rb);color:var(--red)}.st-na{background:rgba(61,79,110,.15);color:var(--tx3)}
+
+/* HR TABS */
+.tab-bar{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;background:var(--s1);padding:4px;border-radius:var(--rl);border:1px solid rgba(255,255,255,.06)}
+.tab-btn{padding:7px 12px;border-radius:var(--r);font-size:11px;font-weight:600;cursor:pointer;color:var(--tx3);transition:all .2s;border:none;background:transparent}
+.tab-btn.on{background:var(--red);color:#fff;box-shadow:0 4px 12px var(--rg)}
+.tab-pane{display:none}.tab-pane.on{display:block;animation:fadeUp .3s ease}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(12px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border-radius:var(--rx);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:22px;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 70px rgba(0,0,0,.8)}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-hd h3{font-size:15px;font-weight:700;color:var(--tx)}
+.modal-x{background:var(--s2);border:1px solid rgba(255,255,255,.08);width:27px;height:27px;border-radius:50%;cursor:pointer;font-size:13px;color:var(--tx3);display:flex;align-items:center;justify-content:center;transition:all .15s}
+
+/* TOAST */
+.toast-box{position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{padding:10px 15px;background:var(--card);border-radius:var(--rl);font-size:12px;font-weight:500;opacity:0;transform:translateX(30px);transition:all .35s cubic-bezier(.34,1.56,.64,1);border:1px solid rgba(255,255,255,.1);box-shadow:var(--sh);pointer-events:all;max-width:280px}
+.toast.show{opacity:1;transform:translateX(0)}
+.toast.s{border-color:rgba(0,208,132,.3);color:var(--grn)}.toast.e{border-color:rgba(255,68,68,.3);color:var(--red)}.toast.i{border-color:rgba(68,136,255,.3);color:var(--blu)}
+
+/* LOCK */
+.lock-overlay{position:absolute;inset:0;background:rgba(5,8,16,.85);border-radius:var(--rl);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(4px)}
+
+/* AT CARDS */
+.at-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:11px}
+.at-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:15px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.at-card:hover{transform:translateY(-3px);box-shadow:var(--sh);border-color:rgba(255,255,255,.12)}
+.at-ico{font-size:26px;margin-bottom:8px}.at-name{font-size:13px;font-weight:800;color:var(--tx);margin-bottom:2px}
+.at-std{font-size:10px;color:var(--tx3);margin-bottom:5px;line-height:1.5}
+.at-desc{font-size:11px;color:var(--tx2);line-height:1.6;margin-bottom:8px}
+.at-meta{display:flex;gap:5px;flex-wrap:wrap}
+
+/* AUDIT HDR */
+.aud-hdr{background:linear-gradient(135deg,var(--s2),var(--s3));border-radius:var(--rl) var(--rl) 0 0;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border:1px solid rgba(255,255,255,.08);border-bottom:none}
+.aud-score-ring{width:68px;height:68px;border-radius:50%;border:3px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+
+/* KB */
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:11px}
+.kb-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:14px;cursor:pointer;transition:all .25s}
+.kb-card:hover{border-color:rgba(255,255,255,.14);transform:translateY(-2px);box-shadow:var(--sh)}
+
+/* LAW */
+.law-pt{padding:10px 13px;border-left:3px solid var(--blu);background:rgba(68,136,255,.06);border-radius:0 var(--r) var(--r) 0;margin-bottom:7px}
+.law-t{font-size:12px;font-weight:700;color:var(--tx);margin-bottom:3px}
+.law-d{font-size:12px;color:var(--tx2);line-height:1.7}
+.fine-box{background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.2);border-radius:var(--r);padding:10px;margin-bottom:7px}
+
+/* PROCEDURE */
+.proc-step{display:flex;gap:13px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04)}
+.proc-step:last-child{border-bottom:none}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-body{flex:1}
+.step-title{font-size:12.5px;font-weight:700;color:var(--tx);margin-bottom:3px}
+.step-desc{font-size:11.5px;color:var(--tx2);line-height:1.7}
+
+/* QR */
+.qr-wrap{background:linear-gradient(145deg,#060D1A,#0C1830);border-radius:20px;border:1px solid rgba(245,200,66,.25);padding:22px;text-align:center;position:relative;overflow:hidden;max-width:420px;margin:0 auto}
+.qr-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gld),transparent)}
+
+/* ATT BTNS */
+.att-btn{width:29px;height:25px;border-radius:6px;border:none;cursor:pointer;font-size:10px;font-weight:700;transition:all .15s}
+.att-P{background:var(--gb);color:var(--grn)}.att-A{background:var(--rb);color:var(--red)}.att-L{background:var(--ab);color:var(--amb)}.att-H{background:var(--bb);color:var(--blu)}
+.att-active-P{background:var(--grn);color:#000;transform:scale(1.15)}.att-active-A{background:var(--red);color:#fff;transform:scale(1.15)}.att-active-L{background:var(--amb);color:#000;transform:scale(1.15)}.att-active-H{background:var(--blu);color:#fff;transform:scale(1.15)}
+
+/* EMP CARDS */
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
+.emp-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:13px;transition:all .2s;cursor:pointer}
+.emp-card:hover{border-color:rgba(255,255,255,.1);background:var(--card2)}
+
+/* SEC HDR */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;flex-wrap:wrap;gap:9px}
+.sec-title{font-size:17px;font-weight:800;color:var(--tx);letter-spacing:-.2px}
+.sec-sub{font-size:11.5px;color:var(--tx3);margin-top:2px}
+
+/* PREMIUM */
+.premium-required{background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(255,68,68,.08));border:1px solid rgba(245,200,66,.2);border-radius:var(--rl);padding:28px;text-align:center}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .overlay.open{display:block}.main-area{margin-left:0}.hamburger{display:flex}
+  .stats-row{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:1}
+  .content-area{padding:11px}.at-grid{grid-template-columns:1fr 1fr}.emp-grid{grid-template-columns:1fr 1fr}
+  .tab-bar{gap:3px}.tab-btn{padding:6px 9px;font-size:10.5px}.modal{max-width:100%}
+  #leaveGridWrap{grid-template-columns:1fr!important}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr 1fr}.topbar{padding:0 11px}.at-grid{grid-template-columns:1fr}.kb-grid{grid-template-columns:1fr}
+  .content-area{padding:9px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-ico">🔍</div>
+      <div>
+        <div class="login-brand">AuditPro HR</div>
+        <div style="font-size:10px;color:var(--tx3)">Tamil Nadu Compliance Platform</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--tx3);text-align:center;margin-bottom:22px">Login to access your compliance platform</div>
+    <div class="login-err" id="loginErr">❌ Invalid phone number or password. Try again.</div>
+    <div class="fg"><label>📱 Phone Number</label><input type="tel" id="loginPhone" placeholder="Enter your registered phone" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+    <div class="fg"><label>🔒 Password</label><input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-r btn-lg" style="width:100%;justify-content:center;margin-top:6px" onclick="doLogin()">Login →</button>
+    <div class="login-plan">
+      <div style="font-size:11px;font-weight:700;color:var(--tx2);margin-bottom:8px">Not registered yet?</div>
+      <button class="btn btn-s btn-sm" onclick="showRegister()">📝 Register New Account</button>
+    </div>
+    <div style="text-align:center;margin-top:14px;font-size:10px;color:var(--tx4)">Admin: Call +91 8015828265 for support</div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerScreen" style="position:fixed;inset:0;background:var(--bg);z-index:1001;display:none;align-items:center;justify-content:center;padding:16px">
+  <div class="login-box" style="max-width:440px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <button class="btn btn-s btn-sm" onclick="showLogin()">← Back</button>
+      <div style="font-size:16px;font-weight:800;color:var(--tx)">📝 Register Account</div>
+    </div>
+    <div style="background:var(--ab);border:1px solid rgba(255,184,0,.2);border-radius:var(--r);padding:10px;margin-bottom:16px;font-size:11.5px;color:var(--amb)">
+      ⭐ Free account — basic features only. Pay ₹399 for full premium access.
+    </div>
+    <div class="form-grid">
+      <div class="fg full"><label>Full Name *</label><input id="regName" type="text" placeholder="Your name"></div>
+      <div class="fg"><label>Phone Number *</label><input id="regPhone" type="tel" placeholder="9876543210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+      <div class="fg"><label>Company Name</label><input id="regCo" type="text" placeholder="Company name"></div>
+      <div class="fg"><label>City</label><input id="regCity" type="text" placeholder="Chennai"></div>
+      <div class="fg full"><label>Password *</label><input id="regPass" type="password" placeholder="Create a password"></div>
+      <div class="fg full"><label>Confirm Password *</label><input id="regPass2" type="password" placeholder="Confirm password"></div>
+    </div>
+    <div class="login-err" id="regErr" style="display:none"></div>
+    <button class="btn btn-r btn-lg" style="width:100%;justify-content:center;margin-top:4px" onclick="doRegister()">Create Account →</button>
+  </div>
+</div>
+
+<!-- ACTIVATE -->
+<div id="activateScreen">
+  <div class="activate-box">
+    <div style="font-size:36px;margin-bottom:12px">🔑</div>
+    <div style="font-size:20px;font-weight:800;color:var(--gld);margin-bottom:6px">Enter Activation Key</div>
+    <div style="font-size:12px;color:var(--tx3);margin-bottom:22px">Pay ₹399 → WhatsApp +91 8015828265 → Get key → Enter below</div>
+    <div class="fg" style="max-width:280px;margin:0 auto 16px">
+      <label>6-Digit Key</label>
+      <input type="text" id="keyInput" placeholder="Enter key" maxlength="10" style="text-align:center;font-size:20px;letter-spacing:4px;font-weight:700">
+    </div>
+    <div id="keyErr" style="color:var(--red);font-size:12px;margin-bottom:12px;display:none">❌ Invalid key. Contact +91 8015828265</div>
+    <button class="btn btn-gd btn-lg" style="margin-bottom:12px" onclick="activateKey()">✅ Activate Premium</button>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-s btn-sm" onclick="skipActivation()">Continue as Free</button>
+    </div>
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06)">
+      <div style="font-size:11px;color:var(--tx3);margin-bottom:10px">Pay here to get activation key:</div>
+      <div style="display:inline-block;padding:10px;background:#fff;border-radius:12px;border:2px solid var(--gld);box-shadow:0 0 30px rgba(245,200,66,.3)">
+        <img id="qrImgActivate" src="" style="width:160px;height:160px;display:block;border-radius:6px" alt="QR Code">
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--gld);margin-top:8px">₹399 — ARAVINTH</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <div class="admin-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:18px;font-weight:900;color:var(--red)">🛡️ Admin Panel — ARAVINTH</div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:3px">Manage users, generate keys, view all clients</div>
+      </div>
+      <button class="btn btn-r btn-sm" onclick="closeAdmin()">✕ Close</button>
+    </div>
+    <div class="stats-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
+      <div class="stat r"><div class="st-lb">Total Users</div><div class="st-vl" id="adm-users">0</div></div>
+      <div class="stat g"><div class="st-lb">Premium</div><div class="st-vl" id="adm-premium">0</div></div>
+      <div class="stat b"><div class="st-lb">Free</div><div class="st-vl" id="adm-free">0</div></div>
+      <div class="stat a"><div class="st-lb">Revenue</div><div class="st-vl" id="adm-rev">₹0</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;border:1px solid rgba(245,200,66,.2)">
+      <div class="card-t">🔑 Generate Activation Key for Client</div>
+      <div class="form-grid">
+        <div class="fg"><label>Client Phone</label><input id="adm_phone" type="tel" placeholder="9876543210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+        <div class="fg"><label>Key Type</label>
+          <select id="adm_keytype"><option value="1y">1 Year Premium</option><option value="6m">6 Month Premium</option><option value="3m">3 Month Premium</option></select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-gd" onclick="genKey()">⚡ Generate Key</button>
+        <div id="genKeyResult" style="font-family:var(--fm);font-size:18px;font-weight:800;color:var(--gld);letter-spacing:3px;padding:8px 16px;background:var(--gdb);border-radius:var(--r);display:none"></div>
+        <button id="copyKeyBtn" class="btn btn-s btn-sm" style="display:none" onclick="copyKey()">📋 Copy</button>
+      </div>
+      <div id="genKeyInfo" style="font-size:11px;color:var(--tx3);margin-top:8px;display:none"></div>
+    </div>
+    <div class="card">
+      <div class="card-t">👥 All Registered Users</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Company</th><th>Plan</th><th>Expiry</th><th>Actions</th></tr></thead>
+          <tbody id="admUsersTable"><tr><td colspan="6" style="text-align:center;color:var(--tx3);padding:20px">No users yet</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT FORM -->
+<div id="clientForm">
+  <div class="client-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:var(--tx)">📋 Client Information</div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:2px">Fill all details before starting audit</div>
+      </div>
+      <button class="modal-x" onclick="closeClientForm()">✕</button>
+    </div>
+    <div class="tab-bar" style="margin-bottom:14px">
+      <button class="tab-btn on" onclick="cfTab('basic')">🏢 Basic Info</button>
+      <button class="tab-btn" onclick="cfTab('workers')">👥 Workers</button>
+      <button class="tab-btn" onclick="cfTab('compliance')">📋 Compliance</button>
+      <button class="tab-btn" onclick="cfTab('contact')">📱 Contacts</button>
+    </div>
+    <div class="tab-pane on" id="cft-basic">
+      <div class="form-grid">
+        <div class="fg full"><label>Company Name *</label><input id="cf_name" type="text" placeholder="Sunrise Textiles Pvt Ltd"></div>
+        <div class="fg"><label>Industry Type *</label>
+          <select id="cf_ind">
+            <option>Textile / Garment</option><option>Food Processing</option><option>Chemical / Pharma</option>
+            <option>Engineering / Auto</option><option>IT / Software</option><option>Hospital / Healthcare</option>
+            <option>Retail / Mall</option><option>Hotel / Hospitality</option><option>Factory / Manufacturing</option>
+            <option>Warehouse / Logistics</option><option>Education</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Address / Location</label><input id="cf_addr" type="text" placeholder="Full address"></div>
+        <div class="fg"><label>City</label><input id="cf_city" type="text" placeholder="Chennai"></div>
+        <div class="fg"><label>District</label><input id="cf_dist" type="text" placeholder="Chennai"></div>
+        <div class="fg"><label>State</label><input id="cf_state" type="text" value="Tamil Nadu"></div>
+        <div class="fg"><label>GST Number</label><input id="cf_gst" type="text" placeholder="33XXXXX..."></div>
+        <div class="fg"><label>Year of Establishment</label><input id="cf_year" type="number" placeholder="2010"></div>
+        <div class="fg full"><label>Nature of Business</label><textarea id="cf_biz" placeholder="What does the company do..."></textarea></div>
+      </div>
+    </div>
+    <div class="tab-pane" id="cft-workers">
+      <div class="form-grid">
+        <div class="fg"><label>Total Workers</label><input id="cf_workers" type="number" placeholder="250"></div>
+        <div class="fg"><label>Male Workers</label><input id="cf_male" type="number" placeholder="180"></div>
+        <div class="fg"><label>Female Workers</label><input id="cf_female" type="number" placeholder="70"></div>
+        <div class="fg"><label>Contract Workers</label><input id="cf_contract" type="number" placeholder="30"></div>
+        <div class="fg"><label>Migrant Workers</label><input id="cf_migrant" type="number" placeholder="20"></div>
+        <div class="fg"><label>Shifts per Day</label>
+          <select id="cf_shifts"><option>1 Shift</option><option>2 Shifts</option><option>3 Shifts (24 hrs)</option></select>
+        </div>
+        <div class="fg"><label>Working Hours/Day</label><input id="cf_hrs" type="number" placeholder="9" min="1" max="24"></div>
+        <div class="fg"><label>Weekly Off</label>
+          <select id="cf_wkoff"><option>Sunday</option><option>Monday</option><option>Rotating</option><option>None (compensatory)</option></select>
+        </div>
+        <div class="fg"><label>Minimum Wage Category</label>
+          <select id="cf_wageCat"><option>Unskilled (₹8,892)</option><option>Semi-Skilled (₹9,447)</option><option>Skilled (₹10,230)</option><option>Highly Skilled (₹11,500)</option></select>
+        </div>
+        <div class="fg"><label>OT Rate Practice</label>
+          <select id="cf_ot"><option>Double Rate (Correct)</option><option>1.5x Rate</option><option>Single Rate (Violation)</option><option>Flat Amount (Violation)</option><option>No OT paid</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane" id="cft-compliance">
+      <div class="form-grid">
+        <div class="fg"><label>Factory Licence No.</label><input id="cf_faclic" type="text" placeholder="TN/FAC/XXXX"></div>
+        <div class="fg"><label>Factory Licence Expiry</label><input id="cf_faclicexp" type="date"></div>
+        <div class="fg"><label>ESI Code No.</label><input id="cf_esi" type="text" placeholder="TNCHE..."></div>
+        <div class="fg"><label>PF/EPFO Code No.</label><input id="cf_pf" type="text" placeholder="TN/CHE..."></div>
+        <div class="fg"><label>TNPCB CTO No.</label><input id="cf_cto" type="text" placeholder="CTO/..."></div>
+        <div class="fg"><label>CTO Expiry</label><input id="cf_ctoexp" type="date"></div>
+        <div class="fg"><label>FSSAI Licence No.</label><input id="cf_fssai" type="text" placeholder="(If food industry)"></div>
+        <div class="fg"><label>TN Fire NOC Valid?</label>
+          <select id="cf_fire"><option>Valid</option><option>Expired</option><option>Not Applicable</option><option>Applied — Pending</option></select>
+        </div>
+        <div class="fg"><label>Last Audit Type</label><input id="cf_lastaud" type="text" placeholder="Disney ILS / SEDEX / None"></div>
+        <div class="fg"><label>Last Audit Date</label><input id="cf_lastauddt" type="date"></div>
+        <div class="fg"><label>Last Audit Score</label><input id="cf_lastscore" type="text" placeholder="78% / B+"></div>
+        <div class="fg"><label>Open Non-Conformances</label><input id="cf_nc" type="number" placeholder="5"></div>
+        <div class="fg full"><label>Existing Issues / Remarks</label><textarea id="cf_remarks" placeholder="Any known compliance issues..."></textarea></div>
+      </div>
+    </div>
+    <div class="tab-pane" id="cft-contact">
+      <div class="form-grid">
+        <div class="fg"><label>HR Manager / Contact Person</label><input id="cf_hrname" type="text" placeholder="Mr. Murugan"></div>
+        <div class="fg"><label>HR Phone</label><input id="cf_hrphone" type="tel" placeholder="9876543210"></div>
+        <div class="fg"><label>HR Email</label><input id="cf_hremail" type="email" placeholder="hr@company.com"></div>
+        <div class="fg"><label>MD / CEO Name</label><input id="cf_ceo" type="text" placeholder="Mr. Krishnan"></div>
+        <div class="fg"><label>MD Phone</label><input id="cf_ceophone" type="tel" placeholder="9876543210"></div>
+        <div class="fg"><label>Safety Officer</label><input id="cf_safety" type="text" placeholder="Safety officer name"></div>
+        <div class="fg"><label>Safety Officer Phone</label><input id="cf_safetyphone" type="tel" placeholder="9876543210"></div>
+        <div class="fg"><label>Audit Preferred Date</label><input id="cf_auddate" type="date"></div>
+        <div class="fg"><label>Audit Fee (₹)</label><input id="cf_fee" type="number" placeholder="15000"></div>
+        <div class="fg full"><label>Additional Notes</label><textarea id="cf_notes" placeholder="Any additional information..."></textarea></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-r btn-lg" onclick="saveClientDetails()">💾 Save Client Details</button>
+      <button class="btn btn-s" onclick="closeClientForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appShell">
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-ico">🔍</div>
+    <div><div class="sb-title">AuditPro HR</div><div class="sb-sub">Compliance Platform</div></div>
+  </div>
+  <div class="sb-sec">Main</div>
+  <div class="nav-item on" data-p="dashboard" onclick="nav('dashboard')"><span class="nav-ico">📊</span>Dashboard</div>
+  <div class="nav-item" data-p="hr" onclick="navCheck('hr')"><span class="nav-ico">👥</span>HR Module</div>
+  <div class="sb-sec">Audit</div>
+  <div class="nav-item" data-p="new-audit" onclick="navCheck('new-audit')"><span class="nav-ico">➕</span>New Audit</div>
+  <div class="nav-item" data-p="history" onclick="navCheck('history')"><span class="nav-ico">📋</span>Audit History</div>
+  <div class="nav-item" data-p="reports" onclick="navCheck('reports')"><span class="nav-ico">📄</span>Reports</div>
+  <div class="sb-sec">Knowledge</div>
+  <div class="nav-item" data-p="knowledge" onclick="nav('knowledge')"><span class="nav-ico">📚</span>Knowledge Base</div>
+  <div class="nav-item" data-p="procedures" onclick="nav('procedures')"><span class="nav-ico">📖</span>Audit Procedures</div>
+  <div class="nav-item" data-p="laws" onclick="nav('laws')"><span class="nav-ico">⚖️</span>Laws & Penalties</div>
+  <div class="nav-item" data-p="documents" onclick="navCheck('documents')"><span class="nav-ico">📁</span>Doc Templates</div>
+  <div class="sb-sec">Settings</div>
+  <div class="nav-item" data-p="clients" onclick="navCheck('clients')"><span class="nav-ico">🏢</span>Clients</div>
+  <div class="nav-item" data-p="payment" onclick="nav('payment')"><span class="nav-ico">💎</span>Premium ₹399</div>
+  <div class="nav-item" id="adminNavBtn" style="display:none" onclick="openAdmin()"><span class="nav-ico">🛡️</span>Admin Panel</div>
+  <div class="sb-foot">
+    <div class="user-row">
+      <div class="user-av" id="sbAv">?</div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--tx2)" id="sbName">User</div>
+        <div style="font-size:10px;color:var(--tx4)" id="sbPlan">Free Plan</div>
+      </div>
+      <button class="btn btn-s btn-sm" style="margin-left:auto;padding:4px 8px;font-size:10px" onclick="doLogout()">Exit</button>
+    </div>
+  </div>
+</aside>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="main-area">
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:11px">
+    <div class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+    <button class="btn btn-s btn-sm" id="backBtn" onclick="goBack()" style="display:none;padding:4px 10px;font-size:12px">← Back</button>
+    <div style="font-size:14px;font-weight:700;color:var(--tx)" id="pageTitle">Dashboard</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div style="display:flex;align-items:center;gap:5px">
+      <div class="live-pulse"></div>
+      <span style="font-size:10px;color:var(--tx3)">Live</span>
+    </div>
+    <div class="tier-badge" id="topPlanBadge">Free</div>
+    <button class="btn btn-gd btn-sm" id="upgradeTopBtn" onclick="nav('payment')" style="display:none">⭐ Upgrade</button>
+  </div>
+</div>
+
+<div class="content-area">
+
+<!-- DASHBOARD -->
+<div class="page active" id="pg-dashboard">
+  <div class="sec-hdr">
+    <div><div class="sec-title">📊 Dashboard</div><div class="sec-sub" id="dashWelcome">Welcome!</div></div>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-s btn-sm" onclick="openClientForm()">+ New Client</button>
+      <button class="btn btn-r btn-sm" onclick="navCheck('new-audit')">+ New Audit</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat r" onclick="navCheck('clients')"><div class="st-lb">Clients</div><div class="st-vl" id="d-co">0</div><div class="st-sb">Registered</div></div>
+    <div class="stat g" onclick="navCheck('history')"><div class="st-lb">Audits Done</div><div class="st-vl" id="d-aud">0</div><div class="st-sb">Total</div></div>
+    <div class="stat b" onclick="navCheck('hr')"><div class="st-lb">Employees</div><div class="st-vl" id="d-emp">0</div><div class="st-sb">HR Module</div></div>
+    <div class="stat a"><div class="st-lb">Audit Types</div><div class="st-vl">10</div><div class="st-sb">Available</div></div>
+    <div class="stat p" onclick="nav('knowledge')"><div class="st-lb">Knowledge</div><div class="st-vl">100%</div><div class="st-sb">Free access</div></div>
+    <div class="stat t"><div class="st-lb">My Plan</div><div class="st-vl" id="d-plan" style="font-size:16px">Free</div><div class="st-sb" id="d-plan-sub">Upgrade ₹399</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px" id="dashMidGrid">
+    <div class="card">
+      <div class="card-t">⚠️ Compliance Alerts</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="padding:7px 10px;background:var(--rb);border-radius:var(--r);font-size:11.5px;color:var(--red)">⚠️ Fire NOC — verify expiry date</div>
+        <div style="padding:7px 10px;background:var(--ab);border-radius:var(--r);font-size:11.5px;color:var(--amb)">⏰ ESI/PF — due by 15th every month</div>
+        <div style="padding:7px 10px;background:var(--gb);border-radius:var(--r);font-size:11.5px;color:var(--grn)">✅ POSH report — Jan 31 deadline</div>
+        <div style="padding:7px 10px;background:var(--bb);border-radius:var(--r);font-size:11.5px;color:var(--blu)">📋 Factory Licence — check expiry</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">🚀 Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn btn-s" style="width:100%;justify-content:center" onclick="openClientForm()">📋 Add Client Details</button>
+        <button class="btn btn-s" style="width:100%;justify-content:center" onclick="navCheck('new-audit')">➕ Start Audit</button>
+        <button class="btn btn-s" style="width:100%;justify-content:center" onclick="nav('knowledge')">📚 Knowledge Base</button>
+        <button class="btn btn-gd" style="width:100%;justify-content:center" onclick="nav('payment')">💎 Premium ₹399/year</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">🔍 Audit Types</div>
+    <div class="at-grid" id="dashAtGrid"></div>
+  </div>
+</div>
+
+<!-- HR MODULE -->
+<div class="page" id="pg-hr">
+  <div class="sec-hdr">
+    <div><div class="sec-title">👥 HR Module</div><div class="sec-sub">Complete HR management</div></div>
+    <button class="btn btn-r btn-sm" onclick="openMod('empMod')">+ Add Employee</button>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn on" onclick="hrTab('employees')">👤 Employees</button>
+    <button class="tab-btn" onclick="hrTab('attendance')">📅 Attendance</button>
+    <button class="tab-btn" onclick="hrTab('leave')">🌴 Leave</button>
+    <button class="tab-btn" onclick="hrTab('payroll')">💰 Payroll</button>
+    <button class="tab-btn" onclick="hrTab('posh')">⚖️ POSH</button>
+    <button class="tab-btn" onclick="hrTab('esipf')">🏥 ESI/PF</button>
+    <button class="tab-btn" onclick="hrTab('training')">🎓 Training</button>
+  </div>
+  <div class="tab-pane on" id="htp-employees"><div class="emp-grid" id="empGrid"></div></div>
+  <div class="tab-pane" id="htp-attendance">
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-t">📅 Mark Attendance</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+        <input type="date" id="attDatePick" style="padding:7px 10px;background:var(--s2);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);color:var(--tx);font-size:12px" onchange="renderAttList()">
+        <button class="btn btn-g btn-sm" onclick="markAllPresent()">✅ All Present</button>
+        <button class="btn btn-s btn-sm" onclick="saveAttendance()">💾 Save</button>
+        <div style="display:flex;gap:6px;font-size:10.5px;color:var(--tx3);flex-wrap:wrap">
+          <span style="padding:2px 7px;background:var(--gb);color:var(--grn);border-radius:5px">P=Present</span>
+          <span style="padding:2px 7px;background:var(--rb);color:var(--red);border-radius:5px">A=Absent</span>
+          <span style="padding:2px 7px;background:var(--ab);color:var(--amb);border-radius:5px">L=Leave</span>
+          <span style="padding:2px 7px;background:var(--bb);color:var(--blu);border-radius:5px">H=Holiday</span>
+        </div>
+      </div>
+      <div id="attList" style="color:var(--tx3);font-size:12px">Add employees first</div>
+    </div>
+    <div class="card"><div class="card-t">📊 Summary</div><div id="attSummary" style="font-size:12px;color:var(--tx3)">No data</div></div>
+  </div>
+  <div class="tab-pane" id="htp-leave">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="leaveGridWrap">
+      <div class="card">
+        <div class="card-t">🌴 Leave Records</div>
+        <button class="btn btn-r btn-sm" style="margin-bottom:10px" onclick="openMod('leaveMod')">+ Apply Leave</button>
+        <div id="leaveList" style="font-size:12px;color:var(--tx3)">No records</div>
+      </div>
+      <div class="card">
+        <div class="card-t">📋 Leave Policy (TN Factories Act)</div>
+        <div style="font-size:11.5px;color:var(--tx2);line-height:2.3">
+          <div>📌 <strong style="color:var(--tx)">Earned Leave:</strong> 1/20 days = 15 days/year min</div>
+          <div>📌 <strong style="color:var(--tx)">Casual Leave:</strong> 12 days — max 3 consecutive</div>
+          <div>📌 <strong style="color:var(--tx)">Sick Leave:</strong> 12 days — medical cert if >3 days</div>
+          <div>📌 <strong style="color:var(--tx)">Maternity:</strong> 26 weeks (Benefit Act 2017)</div>
+          <div>📌 <strong style="color:var(--tx)">OT Rate:</strong> Double rate mandatory (S.59)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane" id="htp-payroll">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="card">
+        <div class="card-t">💰 Payslip Calculator</div>
+        <div class="form-grid">
+          <div class="fg"><label>Employee</label><select id="pr_emp"><option value="">Select...</option></select></div>
+          <div class="fg"><label>Month</label><input type="month" id="pr_mon"></div>
+          <div class="fg"><label>Basic (₹)</label><input type="number" id="pr_basic" placeholder="12000" oninput="calcPayroll()"></div>
+          <div class="fg"><label>HRA (₹)</label><input type="number" id="pr_hra" placeholder="5000" oninput="calcPayroll()"></div>
+          <div class="fg"><label>DA (₹)</label><input type="number" id="pr_da" placeholder="0" oninput="calcPayroll()"></div>
+          <div class="fg"><label>Other Allow (₹)</label><input type="number" id="pr_allow" placeholder="0" oninput="calcPayroll()"></div>
+          <div class="fg"><label>OT Hours</label><input type="number" id="pr_ot" placeholder="0" oninput="calcPayroll()"></div>
+          <div class="fg"><label>Days Worked</label><input type="number" id="pr_days" value="26" oninput="calcPayroll()"></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-t">📄 Payslip</div><div id="payslipBox" style="font-size:12px;color:var(--tx3)">Enter details above</div></div>
+    </div>
+  </div>
+  <div class="tab-pane" id="htp-posh">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="card">
+        <div class="card-t">⚖️ POSH Act 2013 Guide</div>
+        <div class="law-pt"><div class="law-t">ICC Mandatory (10+ employees)</div><div class="law-d">Presiding Officer: Senior woman · 2 members · 1 External NGO/Lawyer</div></div>
+        <div class="law-pt" style="border-color:var(--red)"><div class="law-t" style="color:var(--red)">Penalty</div><div class="law-d">First: ₹50,000 | Repeat: Double + Licence cancel + Criminal case</div></div>
+        <button class="btn btn-r btn-sm" style="margin-top:8px" onclick="openMod('poshMod')">+ Add ICC Member</button>
+      </div>
+      <div class="card"><div class="card-t">👥 ICC Members</div><div id="iccList" style="font-size:12px;color:var(--tx3)">No members yet</div></div>
+    </div>
+  </div>
+  <div class="tab-pane" id="htp-esipf">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="card">
+        <div class="card-t">🏥 ESI Calculator</div>
+        <div style="font-size:11px;margin-bottom:10px;padding:8px;background:var(--bb);border-radius:var(--r);color:var(--tx2)">Employer: 3.25% | Employee: 0.75% | Limit: ≤₹21,000</div>
+        <div class="fg"><label>Gross Wages (₹)</label><input type="number" id="esi_wages" placeholder="18000" oninput="calcESI()"></div>
+        <div id="esiResult" style="font-size:12px;color:var(--tx3)">Enter wages</div>
+      </div>
+      <div class="card">
+        <div class="card-t">💼 PF Calculator</div>
+        <div style="font-size:11px;margin-bottom:10px;padding:8px;background:var(--pb);border-radius:var(--r);color:var(--tx2)">Employee: 12% | Employer: 8.33% EPS + 3.67% EPF</div>
+        <div class="fg"><label>Basic + DA (₹)</label><input type="number" id="pf_basic" placeholder="12000" oninput="calcPF()"></div>
+        <div id="pfResult" style="font-size:12px;color:var(--tx3)">Enter basic</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">📊 ESI/PF Register</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Employee</th><th>Gross</th><th>ESI-EE</th><th>ESI-ER</th><th>PF-EE</th><th>PF-ER (EPF)</th><th>EPS</th><th>Net Pay</th></tr></thead>
+        <tbody id="esipfBody"><tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:16px">Add employees</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="tab-pane" id="htp-training">
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-t">🎓 Training Register</div>
+      <div style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn btn-r btn-sm" onclick="openMod('trainMod')">+ Add Training</button>
+        <button class="btn btn-s btn-sm" onclick="dlTraining()">📥 Download</button>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Date</th><th>Topic</th><th>Type</th><th>Trainer</th><th>Attendees</th><th>Hrs</th></tr></thead>
+        <tbody id="trainBody"><tr><td colspan="6" style="text-align:center;color:var(--tx3);padding:16px">No records</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="card"><div class="card-t">📋 Mandatory Training</div><div id="mandatoryTrain"></div></div>
+  </div>
+</div>
+
+<!-- KNOWLEDGE BASE -->
+<div class="page" id="pg-knowledge">
+  <div class="sec-hdr">
+    <div><div class="sec-title">📚 Knowledge Base</div><div class="sec-sub">Consultant-free complete guidance!</div></div>
+    <input type="text" placeholder="🔍 Search..." style="padding:7px 12px;background:var(--s2);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);color:var(--tx);font-size:12px;outline:none;width:160px" oninput="filterKB(this.value)">
+  </div>
+  <div class="kb-grid" id="kbGrid"></div>
+</div>
+
+<!-- PROCEDURES -->
+<div class="page" id="pg-procedures">
+  <div class="sec-hdr">
+    <div><div class="sec-title">📖 Audit Procedures</div><div class="sec-sub">Step-by-step — How to conduct each audit type</div></div>
+  </div>
+  <div id="proceduresContent"></div>
+</div>
+
+<!-- LAWS -->
+<div class="page" id="pg-laws">
+  <div class="sec-hdr"><div><div class="sec-title">⚖️ Laws & Penalties</div><div class="sec-sub">Know the law — Avoid fines</div></div></div>
+  <div id="lawsContent"></div>
+</div>
+
+<!-- NEW AUDIT -->
+<div class="page" id="pg-new-audit">
+  <div class="sec-hdr">
+    <div><div class="sec-title">➕ New Audit</div><div class="sec-sub">Select client and audit type</div></div>
+    <button class="btn btn-s btn-sm" onclick="openClientForm()">+ Add Client</button>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-t">⚙️ Audit Setup</div>
+    <div class="form-grid">
+      <div class="fg"><label>Client *</label><select id="na_co"><option value="">Select client...</option></select></div>
+      <div class="fg"><label>Audit Date</label><input type="date" id="na_dt"></div>
+      <div class="fg"><label>Lead Auditor *</label><input type="text" id="na_au" placeholder="Auditor name"></div>
+      <div class="fg"><label>Reference No.</label><input type="text" id="na_ref" placeholder="AUD/2025/001"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">🔍 Select Audit Type</div>
+    <div class="at-grid" id="auditTypeGrid"></div>
+  </div>
+</div>
+
+<!-- ACTIVE AUDIT -->
+<div class="page" id="pg-active-audit">
+  <div style="background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:var(--rl);overflow:hidden">
+    <div class="aud-hdr">
+      <div style="flex:1">
+        <div style="font-size:16px;font-weight:900;color:var(--tx)" id="audCoName">—</div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:2px" id="audMeta">—</div>
+        <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap" id="audStdTags"></div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:6px" id="audProgress">—</div>
+        <div class="pb-wrap" style="width:180px;margin-top:4px"><div class="pb pb-g" id="audProgBar" style="width:0%"></div></div>
+      </div>
+      <div class="aud-score-ring" id="audScoreRing">
+        <div style="font-size:20px;font-weight:900" id="audScoreVal">0%</div>
+        <div style="font-size:9px;color:var(--tx3)">SCORE</div>
+      </div>
+    </div>
+    <div id="auditChecklist" style="padding:12px"></div>
+    <div style="padding:12px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn btn-g btn-lg" onclick="saveAudit()">💾 Save</button>
+      <button class="btn btn-r btn-lg" onclick="genReport()">📄 Report</button>
+      <button class="btn btn-s" onclick="resetChecklist()">↺ Reset</button>
+      <button class="btn btn-s" onclick="nav('new-audit')">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="pg-history">
+  <div class="sec-hdr"><div><div class="sec-title">📋 Audit History</div></div></div>
+  <div class="tbl-wrap">
+    <table><thead><tr><th>Date</th><th>Client</th><th>Audit Type</th><th>Auditor</th><th>Score</th><th>Grade</th><th>Action</th></tr></thead>
+    <tbody id="histBody"><tr><td colspan="7" style="text-align:center;color:var(--tx3);padding:24px">No audits yet</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="pg-reports">
+  <div id="reportContent" style="color:var(--tx3);padding:24px;text-align:center">
+    <div style="font-size:40px;opacity:.3;margin-bottom:12px">📄</div>Complete an audit first
+  </div>
+</div>
+
+<!-- DOCUMENTS -->
+<div class="page" id="pg-documents">
+  <div class="sec-hdr"><div><div class="sec-title">📁 Document Templates</div></div></div>
+  <div class="at-grid" id="docGrid"></div>
+</div>
+
+<!-- CLIENTS -->
+<div class="page" id="pg-clients">
+  <div class="sec-hdr">
+    <div><div class="sec-title">🏢 Clients</div><div class="sec-sub">All client details</div></div>
+    <button class="btn btn-r btn-sm" onclick="openClientForm()">+ Add Client</button>
+  </div>
+  <div class="emp-grid" id="clientGrid">
+    <div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--tx3)">
+      <div style="font-size:40px;opacity:.3;margin-bottom:10px">🏢</div>
+      <div style="margin-bottom:10px">No clients yet</div>
+      <button class="btn btn-r" onclick="openClientForm()">+ Add Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div class="page" id="pg-payment">
+  <div class="sec-hdr"><div><div class="sec-title">💎 Premium Plan</div></div></div>
+  <div style="max-width:440px;margin:0 auto">
+    <div class="qr-wrap">
+      <div style="font-size:13px;font-weight:700;color:var(--gld);margin-bottom:4px">⭐ PREMIUM — ₹399/YEAR</div>
+      <div style="font-size:11px;color:var(--tx2);margin-bottom:16px">Full HR + 10 Audits + Knowledge + Reports</div>
+      <div style="position:relative;display:inline-block;padding:11px;background:#fff;border-radius:16px;border:3px solid var(--gld);box-shadow:0 0 50px rgba(245,200,66,.4),0 10px 40px rgba(0,0,0,.5)">
+        <img id="qrPayImg" src="" style="width:220px;height:220px;display:block;border-radius:10px" alt="UPI QR Code">
+      </div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:8px">PhonePe · GPay · Paytm · Any UPI</div>
+      <div style="font-size:30px;font-weight:900;color:var(--gld);margin:10px 0 3px">₹399</div>
+      <div style="font-size:13px;font-weight:700;color:var(--tx)">ARAVINTH · Karur Vysya Bank</div>
+      <div style="margin:14px 0;text-align:left;font-size:12.5px;color:var(--tx2);line-height:2.3">
+        1. 📷 QR scan → ₹399 pay pannunga<br>
+        2. 📱 Screenshot → WhatsApp → +91 8015828265<br>
+        3. 🔑 Activation key receive pannunga<br>
+        4. 🔓 App login → "Activate" button → Key enter
+      </div>
+      <button class="btn btn-g btn-lg" style="width:100%;justify-content:center;margin-bottom:8px" onclick="window.open('https://wa.me/918015828265?text=Hi+AuditPro+-+%E2%82%B9399+payment+done.+My+phone:+XXXXXXXXXX+Screenshot+below')">📱 WhatsApp +91 8015828265</button>
+      <button class="btn btn-p btn-sm" style="width:100%;justify-content:center" onclick="showActivate()">🔑 I have a Key — Activate</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- content-area -->
+</div><!-- main-area -->
+</div><!-- appShell -->
+
+<!-- MODALS -->
+<div class="modal-bg" id="empMod">
+  <div class="modal">
+    <div class="modal-hd"><h3>👤 Add Employee</h3><div class="modal-x" onclick="closeMod('empMod')">✕</div></div>
+    <div class="form-grid">
+      <div class="fg full"><label>Full Name *</label><input id="em_name" type="text" placeholder="Murugan S"></div>
+      <div class="fg"><label>Employee ID *</label><input id="em_id" type="text" placeholder="EMP001"></div>
+      <div class="fg"><label>Department</label><input id="em_dept" type="text" placeholder="Production"></div>
+      <div class="fg"><label>Designation</label><input id="em_desig" type="text" placeholder="Operator"></div>
+      <div class="fg"><label>Date of Joining</label><input id="em_doj" type="date"></div>
+      <div class="fg"><label>Mobile</label><input id="em_mob" type="tel" placeholder="9876543210"></div>
+      <div class="fg"><label>Basic Salary (₹)</label><input id="em_basic" type="number" placeholder="12000"></div>
+      <div class="fg"><label>Gross Salary (₹)</label><input id="em_gross" type="number" placeholder="18000"></div>
+      <div class="fg"><label>ESI Applicable?</label><select id="em_esi"><option value="yes">Yes (≤₹21,000)</option><option value="no">No</option></select></div>
+      <div class="fg"><label>PF Applicable?</label><select id="em_pf"><option value="yes">Yes</option><option value="no">No</option></select></div>
+    </div>
+    <div style="display:flex;gap:7px"><button class="btn btn-r" onclick="saveEmployee()">Save</button><button class="btn btn-s" onclick="closeMod('empMod')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="leaveMod">
+  <div class="modal">
+    <div class="modal-hd"><h3>🌴 Apply Leave</h3><div class="modal-x" onclick="closeMod('leaveMod')">✕</div></div>
+    <div class="fg"><label>Employee</label><select id="lv_emp"><option value="">Select...</option></select></div>
+    <div class="form-grid">
+      <div class="fg"><label>From</label><input id="lv_from" type="date"></div>
+      <div class="fg"><label>To</label><input id="lv_to" type="date"></div>
+      <div class="fg"><label>Type</label><select id="lv_type"><option>CL - Casual</option><option>SL - Sick</option><option>EL - Earned</option><option>ML - Maternity</option></select></div>
+      <div class="fg"><label>Status</label><select id="lv_status"><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
+    </div>
+    <div class="fg full"><label>Reason</label><textarea id="lv_reason" placeholder="Reason..."></textarea></div>
+    <div style="display:flex;gap:7px"><button class="btn btn-r" onclick="saveLeave()">Apply</button><button class="btn btn-s" onclick="closeMod('leaveMod')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="poshMod">
+  <div class="modal">
+    <div class="modal-hd"><h3>⚖️ Add ICC Member</h3><div class="modal-x" onclick="closeMod('poshMod')">✕</div></div>
+    <div class="form-grid">
+      <div class="fg"><label>Name *</label><input id="icc_name" type="text" placeholder="Name"></div>
+      <div class="fg"><label>Designation</label><input id="icc_desig" type="text" placeholder="HR Manager"></div>
+      <div class="fg"><label>Role</label><select id="icc_role"><option>Presiding Officer</option><option>Internal Member</option><option>External Member (NGO)</option></select></div>
+      <div class="fg"><label>Phone</label><input id="icc_phone" type="tel" placeholder="9876543210"></div>
+    </div>
+    <div style="display:flex;gap:7px"><button class="btn btn-r" onclick="saveICC()">Add</button><button class="btn btn-s" onclick="closeMod('poshMod')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="trainMod">
+  <div class="modal">
+    <div class="modal-hd"><h3>🎓 Add Training</h3><div class="modal-x" onclick="closeMod('trainMod')">✕</div></div>
+    <div class="form-grid">
+      <div class="fg"><label>Date *</label><input id="tr_date" type="date"></div>
+      <div class="fg"><label>Topic *</label><input id="tr_topic" type="text" placeholder="Fire Safety Training"></div>
+      <div class="fg"><label>Type</label><select id="tr_type"><option>Fire Safety</option><option>POSH Awareness</option><option>5S Kaizen</option><option>OHS/Safety</option><option>Food Safety</option><option>Quality</option><option>Environment</option><option>ESI/PF/Labour</option><option>First Aid</option></select></div>
+      <div class="fg"><label>Trainer</label><input id="tr_trainer" type="text" placeholder="Name"></div>
+      <div class="fg"><label>Duration (hrs)</label><input id="tr_dur" type="number" placeholder="2"></div>
+      <div class="fg"><label>Attendees</label><input id="tr_att" type="number" placeholder="25"></div>
+    </div>
+    <div style="display:flex;gap:7px"><button class="btn btn-r" onclick="saveTraining()">Save</button><button class="btn btn-s" onclick="closeMod('trainMod')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="kbMod">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-hd"><h3 id="kbModTitle">Knowledge</h3><div class="modal-x" onclick="closeMod('kbMod')">✕</div></div>
+    <div id="kbModBody" style="max-height:72vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+// ═══ AUTH ═══
+const ADMIN_PHONE='8015828265';
+const ADMIN_PASS='960055';
+
+function getAllUsers(){return JSON.parse(localStorage.getItem('ap_users')||'{}');}
+function saveUsers(u){localStorage.setItem('ap_users',JSON.stringify(u));}
+function getAllKeys(){return JSON.parse(localStorage.getItem('ap_validKeys')||'{}');}
+function saveKeys(k){localStorage.setItem('ap_validKeys',JSON.stringify(k));}
+
+let CUR_USER=null;
+
+// Auto-login check
+(function(){
+  const saved=localStorage.getItem('ap_currentUser');
+  if(saved){try{CUR_USER=JSON.parse(saved);showApp();}catch(e){localStorage.removeItem('ap_currentUser');}}
+})();
+
+function doLogin(){
+  const phone=document.getElementById('loginPhone').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const errEl=document.getElementById('loginErr');
+  errEl.style.display='none';
+  if(!phone||!pass){errEl.textContent='❌ Enter phone and password';errEl.style.display='block';return;}
+  if(phone===ADMIN_PHONE&&pass===ADMIN_PASS){
+    CUR_USER={phone:ADMIN_PHONE,name:'ARAVINTH (Admin)',isAdmin:true,plan:'premium',planExpiry:'9999-12-31'};
+    localStorage.setItem('ap_currentUser',JSON.stringify(CUR_USER));
+    showApp();return;
+  }
+  const users=getAllUsers();
+  const user=users[phone];
+  if(!user){errEl.textContent='❌ Phone not registered. Please register first.';errEl.style.display='block';return;}
+  if(user.pass!==btoa(pass)){errEl.textContent='❌ Wrong password.';errEl.style.display='block';return;}
+  checkAndUpdatePremium(user,phone);
+  CUR_USER=user;
+  localStorage.setItem('ap_currentUser',JSON.stringify(CUR_USER));
+  showApp();
+}
+
+function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const phone=document.getElementById('regPhone').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const pass2=document.getElementById('regPass2').value;
+  const co=document.getElementById('regCo').value.trim();
+  const city=document.getElementById('regCity').value.trim();
+  const errEl=document.getElementById('regErr');
+  errEl.style.display='none';
+  if(!name||!phone||!pass){errEl.textContent='❌ Name, phone and password required';errEl.style.display='block';return;}
+  if(phone.length!==10){errEl.textContent='❌ Valid 10-digit phone required';errEl.style.display='block';return;}
+  if(pass!==pass2){errEl.textContent='❌ Passwords do not match';errEl.style.display='block';return;}
+  if(pass.length<4){errEl.textContent='❌ Password min 4 characters';errEl.style.display='block';return;}
+  const users=getAllUsers();
+  if(users[phone]){errEl.textContent='❌ Phone already registered. Login instead.';errEl.style.display='block';return;}
+  const newUser={phone,name,pass:btoa(pass),co,city,plan:'free',planExpiry:null,joinedAt:new Date().toISOString()};
+  users[phone]=newUser;
+  saveUsers(users);
+  CUR_USER=newUser;
+  localStorage.setItem('ap_currentUser',JSON.stringify(CUR_USER));
+  showApp();
+  setTimeout(()=>{document.getElementById('activateScreen').style.display='flex';},500);
+}
+
+function showRegister(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('registerScreen').style.display='flex';
+}
+function showLogin(){
+  document.getElementById('registerScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+}
+function showActivate(){document.getElementById('activateScreen').style.display='flex';}
+function skipActivation(){document.getElementById('activateScreen').style.display='none';toast('Free plan activated. Upgrade anytime!','i');}
+
+function activateKey(){
+  const key=document.getElementById('keyInput').value.trim().toUpperCase();
+  const errEl=document.getElementById('keyErr');
+  errEl.style.display='none';
+  if(!key){errEl.textContent='❌ Enter activation key';errEl.style.display='block';return;}
+  const keys=getAllKeys();
+  const phone=CUR_USER?.phone;
+  const keyData=keys[phone];
+  if(!keyData||keyData.key!==key){errEl.textContent='❌ Invalid key. Contact +91 8015828265';errEl.style.display='block';return;}
+  const users=getAllUsers();
+  const expiry=getExpiry(keyData.type||'1y');
+  if(users[phone]){users[phone].plan='premium';users[phone].planExpiry=expiry;saveUsers(users);}
+  CUR_USER.plan='premium';CUR_USER.planExpiry=expiry;
+  localStorage.setItem('ap_currentUser',JSON.stringify(CUR_USER));
+  document.getElementById('activateScreen').style.display='none';
+  updatePlanUI();
+  toast('🎉 Premium activated! Valid till '+new Date(expiry).toLocaleDateString('en-IN'),'s');
+}
+
+function getExpiry(type){
+  const d=new Date();
+  if(type==='1y')d.setFullYear(d.getFullYear()+1);
+  else if(type==='6m')d.setMonth(d.getMonth()+6);
+  else if(type==='3m')d.setMonth(d.getMonth()+3);
+  return d.toISOString().split('T')[0];
+}
+
+function checkAndUpdatePremium(user,phone){
+  if(user.plan==='premium'&&user.planExpiry){
+    if(new Date(user.planExpiry)<new Date()){
+      const users=getAllUsers();
+      users[phone].plan='free';users[phone].planExpiry=null;
+      saveUsers(users);user.plan='free';user.planExpiry=null;
+    }
+  }
+}
+
+function isPremium(){return CUR_USER?.plan==='premium'||CUR_USER?.isAdmin;}
+
+function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('registerScreen').style.display='none';
+  document.getElementById('appShell').classList.add('show');
+  updatePlanUI();
+  init();
+}
+
+function updatePlanUI(){
+  const prem=isPremium();
+  const badge=document.getElementById('topPlanBadge');
+  const upgradeBtn=document.getElementById('upgradeTopBtn');
+  const sbPlan=document.getElementById('sbPlan');
+  const sbName=document.getElementById('sbName');
+  const sbAv=document.getElementById('sbAv');
+  const adminBtn=document.getElementById('adminNavBtn');
+  const dashWelcome=document.getElementById('dashWelcome');
+  if(CUR_USER){
+    sbName.textContent=CUR_USER.name;
+    sbAv.textContent=(CUR_USER.name[0]||'U').toUpperCase();
+    dashWelcome.textContent='Welcome, '+CUR_USER.name+'!';
+  }
+  if(prem){
+    badge.className='tier-badge premium-badge';badge.textContent='⭐ Premium';
+    upgradeBtn.style.display='none';
+    sbPlan.textContent='⭐ Premium'+(CUR_USER?.planExpiry?' · Exp: '+new Date(CUR_USER.planExpiry).toLocaleDateString('en-IN'):'');
+    document.getElementById('d-plan').textContent='⭐';
+    document.getElementById('d-plan').style.fontSize='22px';
+    document.getElementById('d-plan-sub').textContent='Premium Active';
+  }else{
+    badge.className='tier-badge free-badge';badge.textContent='Free';
+    upgradeBtn.style.display='flex';
+    sbPlan.textContent='Free Plan — Upgrade ₹399';
+    document.getElementById('d-plan').textContent='Free';
+    document.getElementById('d-plan').style.fontSize='16px';
+    document.getElementById('d-plan-sub').textContent='Upgrade ₹399/year';
+  }
+  if(CUR_USER?.isAdmin)adminBtn.style.display='flex';
+  updateLockState();
+}
+
+function updateLockState(){
+  const prem=isPremium();
+  const lockedPages=['hr','new-audit','history','reports','documents','clients'];
+  lockedPages.forEach(p=>{
+    const ni=document.querySelector('[data-p="'+p+'"]');
+    if(ni){
+      if(!prem){ni.classList.add('lock-item');ni.title='🔒 Premium feature';}
+      else{ni.classList.remove('lock-item');}
+    }
+  });
+}
+
+function navCheck(p){
+  if(!isPremium()){showPremiumPrompt(p);return;}
+  navigateTo(p,true);
+}
+
+function showPremiumPrompt(p){
+  const msg={
+    'hr':'👥 HR Module — Employees, Attendance, Payroll, ESI/PF, POSH, Training',
+    'new-audit':'🔍 New Audit — All 10 audit types with complete checklists',
+    'history':'📋 Audit History — View all past audits',
+    'reports':'📄 Reports — Generate and download audit reports',
+    'documents':'📁 Document Templates — Fire Policy, POSH, HACCP, HIRA, CAPA',
+    'clients':'🏢 Client Management — Store client details, licences, contacts'
+  };
+  document.getElementById('kbModTitle').textContent='🔒 Premium Feature';
+  document.getElementById('kbModBody').innerHTML=`
+  <div class="premium-required">
+    <div style="font-size:40px;margin-bottom:12px">🔒</div>
+    <div style="font-size:16px;font-weight:800;color:var(--gld);margin-bottom:8px">Premium Required</div>
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:16px">${msg[p]||'This feature requires Premium'}</div>
+    <div style="font-size:12px;color:var(--tx3);margin-bottom:18px">Pay ₹399/year to unlock all features</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-gd btn-lg" onclick="closeMod('kbMod');nav('payment')">💎 Upgrade ₹399/year</button>
+      <button class="btn btn-s" onclick="closeMod('kbMod')">Maybe Later</button>
+    </div>
+  </div>`;
+  openMod('kbMod');
+}
+
+function doLogout(){localStorage.removeItem('ap_currentUser');CUR_USER=null;location.reload();}
+
+// ═══ ADMIN ═══
+function openAdmin(){
+  if(!CUR_USER?.isAdmin){toast('Admin only!','e');return;}
+  renderAdminPanel();
+  document.getElementById('adminPanel').style.display='flex';
+}
+function closeAdmin(){document.getElementById('adminPanel').style.display='none';}
+
+function renderAdminPanel(){
+  const users=getAllUsers();
+  const userList=Object.values(users);
+  const premiumCount=userList.filter(u=>u.plan==='premium').length;
+  document.getElementById('adm-users').textContent=userList.length;
+  document.getElementById('adm-premium').textContent=premiumCount;
+  document.getElementById('adm-free').textContent=userList.length-premiumCount;
+  document.getElementById('adm-rev').textContent='₹'+(premiumCount*399).toLocaleString('en-IN');
+  const tbody=document.getElementById('admUsersTable');
+  if(!userList.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--tx3);padding:20px">No users registered yet</td></tr>';return;}
+  tbody.innerHTML=userList.map(u=>`<tr>
+    <td style="font-weight:600;color:var(--tx)">${u.name}</td>
+    <td style="font-family:var(--fm)">${u.phone}</td>
+    <td>${u.co||'—'}</td>
+    <td><span class="badge ${u.plan==='premium'?'bg-gd':'bg-y'}">${u.plan==='premium'?'⭐ Premium':'Free'}</span></td>
+    <td style="font-size:11px">${u.planExpiry?new Date(u.planExpiry).toLocaleDateString('en-IN'):'—'}</td>
+    <td style="display:flex;gap:5px">
+      <button class="btn btn-gd btn-sm" onclick="grantPremium('${u.phone}')">Grant Premium</button>
+      <button class="btn btn-s btn-sm" onclick="revokeUser('${u.phone}')">Revoke</button>
+    </td>
+  </tr>`).join('');
+}
+
+function genKey(){
+  const phone=document.getElementById('adm_phone').value.trim();
+  const type=document.getElementById('adm_keytype').value;
+  if(!phone||phone.length!==10){toast('Valid 10-digit phone enter pannunga!','e');return;}
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let key='';
+  for(let i=0;i<6;i++)key+=chars[Math.floor(Math.random()*chars.length)];
+  const keys=getAllKeys();
+  keys[phone]={key,type,phone,createdAt:new Date().toISOString()};
+  saveKeys(keys);
+  const resEl=document.getElementById('genKeyResult');
+  resEl.textContent=key;resEl.style.display='block';
+  document.getElementById('copyKeyBtn').style.display='flex';
+  const typeLabels={'1y':'1 Year','6m':'6 Months','3m':'3 Months'};
+  document.getElementById('genKeyInfo').textContent='Key for '+phone+' · Type: '+typeLabels[type]+' · Share via WhatsApp';
+  document.getElementById('genKeyInfo').style.display='block';
+  toast('Key generated: '+key,'s');
+}
+
+function copyKey(){
+  const key=document.getElementById('genKeyResult').textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(key).then(()=>toast('Key copied!','s'));
+}
+
+function grantPremium(phone){
+  const users=getAllUsers();
+  if(!users[phone])return;
+  const expiry=getExpiry('1y');
+  users[phone].plan='premium';users[phone].planExpiry=expiry;
+  saveUsers(users);
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let key='';for(let i=0;i<6;i++)key+=chars[Math.floor(Math.random()*chars.length)];
+  const keys=getAllKeys();
+  keys[phone]={key,type:'1y',phone,createdAt:new Date().toISOString()};
+  saveKeys(keys);
+  renderAdminPanel();
+  toast('Premium granted to '+phone+' · Key: '+key,'s');
+}
+
+function revokeUser(phone){
+  if(!confirm('Revoke premium for '+phone+'?'))return;
+  const users=getAllUsers();
+  if(users[phone]){users[phone].plan='free';users[phone].planExpiry=null;}
+  saveUsers(users);renderAdminPanel();toast('Premium revoked','i');
+}
+
+// ═══ CLIENT FORM ═══
+let editingClientId=null;
+const CF_FIELDS=['name','ind','addr','city','dist','state','gst','year','biz','workers','male','female','contract','migrant','shifts','hrs','wkoff','wageCat','ot','faclic','faclicexp','esi','pf','cto','ctoexp','fssai','fire','lastaud','lastauddt','lastscore','nc','remarks','hrname','hrphone','hremail','ceo','ceophone','safety','safetyphone','auddate','fee','notes'];
+
+function openClientForm(id=null){
+  if(!isPremium()){showPremiumPrompt('clients');return;}
+  editingClientId=id;
+  if(id){
+    const c=S.co.find(x=>x.id===id);
+    if(c){CF_FIELDS.forEach(f=>{const el=document.getElementById('cf_'+f);if(el&&c[f]!==undefined)el.value=c[f]||'';});}
+  }else{
+    document.querySelectorAll('#clientForm input,#clientForm textarea').forEach(el=>el.value='');
+    document.getElementById('cf_state').value='Tamil Nadu';
+  }
+  cfTab('basic');
+  document.getElementById('clientForm').style.display='flex';
+}
+
+function closeClientForm(){document.getElementById('clientForm').style.display='none';editingClientId=null;}
+
+function cfTab(t){
+  document.querySelectorAll('[id^="cft-"]').forEach(x=>x.classList.remove('on'));
+  document.getElementById('cft-'+t).classList.add('on');
+  const tabs=['basic','workers','compliance','contact'];
+  document.querySelectorAll('#clientForm .tab-btn').forEach((b,i)=>b.classList.toggle('on',tabs[i]===t));
+}
+
+function saveClientDetails(){
+  const name=document.getElementById('cf_name').value.trim();
+  if(!name){toast('Company name required!','e');return;}
+  const co={id:editingClientId||'co_'+Date.now()};
+  CF_FIELDS.forEach(f=>{const el=document.getElementById('cf_'+f);if(el)co[f]=el.value;});
+  const idx=editingClientId?S.co.findIndex(x=>x.id===editingClientId):-1;
+  if(idx>=0)S.co[idx]=co;else S.co.push(co);
+  sv('co',S.co);
+  closeClientForm();renderClientGrid();updateStats();populateNewAuditCo();
+  toast('✅ Client saved!','s');
+}
+
+function renderClientGrid(){
+  const g=document.getElementById('clientGrid');
+  if(!S.co.length){
+    g.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--tx3)"><div style="font-size:40px;opacity:.3;margin-bottom:10px">🏢</div><div style="margin-bottom:10px">No clients yet</div><button class="btn btn-r" onclick="openClientForm()">+ Add Client</button></div>`;
+    return;
+  }
+  g.innerHTML=S.co.map(c=>`<div class="emp-card" onclick="openClientForm('${c.id}')">
+    <div style="font-size:22px;margin-bottom:7px">🏢</div>
+    <div style="font-size:13px;font-weight:700;color:var(--tx);margin-bottom:2px">${c.name}</div>
+    <div style="font-size:11px;color:var(--tx3);margin-bottom:6px">${c.ind||'—'} · ${c.city||'—'}</div>
+    <div style="font-size:11px;color:var(--tx3);margin-bottom:5px">${c.hrname?'👤 '+c.hrname:''} ${c.hrphone?'· '+c.hrphone:''}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">
+      ${c.workers?'<span class="badge bg-y">'+c.workers+' workers</span>':''}
+      ${c.faclic?'<span class="badge bg-g" style="font-size:9px">Lic ✓</span>':''}
+      ${c.esi?'<span class="badge bg-b" style="font-size:9px">ESI ✓</span>':''}
+      <button class="btn btn-r btn-sm" onclick="event.stopPropagation();startAuditForClient('${c.id}')" style="font-size:10px;padding:3px 8px">Start Audit</button>
+    </div>
+  </div>`).join('');
+}
+
+function startAuditForClient(coId){
+  nav('new-audit');
+  setTimeout(()=>{document.getElementById('na_co').value=coId;toast('Client selected. Choose audit type below.','i');},300);
+}
+
+// ═══ NAV ═══
+let navHistory=[];
+let currentPage='dashboard';
+
+function goBack(){
+  if(navHistory.length>0){const p=navHistory.pop();navigateTo(p,false);}
+}
+
+function updateBackBtn(){
+  const b=document.getElementById('backBtn');
+  if(b)b.style.display=navHistory.length>0?'inline-flex':'none';
+}
+
+function navigateTo(p,pushHistory=true){
+  if(pushHistory&&currentPage&&currentPage!==p){
+    navHistory.push(currentPage);
+    if(navHistory.length>20)navHistory.shift();
+  }
+  currentPage=p;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('on'));
+  const pg=document.getElementById('pg-'+p);
+  if(pg)pg.classList.add('active');
+  const ni=document.querySelector('[data-p="'+p+'"]');
+  if(ni)ni.classList.add('on');
+  const titles={
+    'dashboard':'📊 Dashboard','hr':'👥 HR Module','new-audit':'➕ New Audit',
+    'active-audit':'✅ Audit In Progress','history':'📋 Audit History',
+    'reports':'📄 Reports','knowledge':'📚 Knowledge Base',
+    'procedures':'📖 Audit Procedures','laws':'⚖️ Laws & Penalties',
+    'documents':'📁 Doc Templates','clients':'🏢 Clients','payment':'💎 Premium'
+  };
+  document.getElementById('pageTitle').textContent=titles[p]||p;
+  updateBackBtn();
+  if(window.innerWidth<768)closeSidebar();
+  if(p==='history')renderHistory();
+  if(p==='dashboard')updateStats();
+  if(p==='procedures')renderProcedures();
+  if(p==='clients')renderClientGrid();
+  if(p==='documents')renderDocGrid();
+  if(p==='knowledge')renderKBGrid();
+  if(p==='laws')renderLaws();
+}
+
+function nav(p){navigateTo(p,true);}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+function openMod(id){document.getElementById(id).classList.add('open');}
+function closeMod(id){document.getElementById(id).classList.remove('open');}
+function toast(msg,t='s'){const box=document.getElementById('toastBox');const el=document.createElement('div');el.className='toast '+t;el.textContent=msg;box.appendChild(el);setTimeout(()=>el.classList.add('show'),50);setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},3500);}
+
+// ═══ HR TABS ═══
+function hrTab(t){
+  document.querySelectorAll('#pg-hr .tab-pane').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('#pg-hr .tab-btn').forEach(x=>x.classList.remove('on'));
+  document.getElementById('htp-'+t)?.classList.add('on');
+  const names=['employees','attendance','leave','payroll','posh','esipf','training'];
+  const idx=names.indexOf(t);
+  document.querySelectorAll('#pg-hr .tab-btn')[idx]?.classList.add('on');
+  if(t==='attendance')renderAttList();
+  if(t==='payroll')renderPayrollEmp();
+  if(t==='leave')renderLeaveList();
+  if(t==='training')renderTraining();
+  if(t==='esipf')renderESIPF();
+  if(t==='posh')renderICC();
+}
+
+// ═══ STATE ═══
+const S={
+  emp:JSON.parse(localStorage.getItem('ap_emp')||'[]'),
+  co:JSON.parse(localStorage.getItem('ap_co')||'[]'),
+  aud:JSON.parse(localStorage.getItem('ap_aud')||'[]'),
+  leaves:JSON.parse(localStorage.getItem('ap_leaves')||'[]'),
+  icc:JSON.parse(localStorage.getItem('ap_icc')||'[]'),
+  train:JSON.parse(localStorage.getItem('ap_train')||'[]'),
+  att:JSON.parse(localStorage.getItem('ap_att')||'{}'),
+  curAudit:null,curData:{}
+};
+const sv=(k,d)=>localStorage.setItem('ap_'+k,JSON.stringify(d));
+const empColors=['#FF4444','#4488FF','#00D084','#A855F7','#F59E0B','#00C9B1','#EF4444','#8B5CF6'];
+
+// ═══ EMPLOYEES ═══
+function saveEmployee(){
+  const n=document.getElementById('em_name').value.trim();
+  const id=document.getElementById('em_id').value.trim();
+  if(!n||!id){toast('Name and Employee ID required!','e');return;}
+  S.emp.push({id:'e_'+Date.now(),name:n,empId:id,dept:document.getElementById('em_dept').value,desig:document.getElementById('em_desig').value,doj:document.getElementById('em_doj').value,mob:document.getElementById('em_mob').value,basic:+document.getElementById('em_basic').value||0,gross:+document.getElementById('em_gross').value||0,esi:document.getElementById('em_esi').value,pf:document.getElementById('em_pf').value,color:empColors[S.emp.length%empColors.length]});
+  sv('emp',S.emp);closeMod('empMod');
+  document.querySelectorAll('#empMod input').forEach(el=>el.value='');
+  renderEmployees();updateStats();toast('Employee added!','s');
+}
+
+function renderEmployees(){
+  const g=document.getElementById('empGrid');
+  if(!S.emp.length){g.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--tx3)"><div style="font-size:38px;opacity:.3;margin-bottom:10px">👤</div><div style="margin-bottom:10px">No employees yet</div><button class="btn btn-r" onclick="openMod('empMod')">+ Add Employee</button></div>`;return;}
+  g.innerHTML=S.emp.map(e=>`<div class="emp-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,${e.color},${e.color}88);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0">${e.name[0]}</div>
+      <div><div style="font-size:12.5px;font-weight:700;color:var(--tx)">${e.name}</div><div style="font-size:10.5px;color:var(--tx3)">${e.desig||'—'} · ${e.dept||'—'}</div></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">
+      <span class="badge bg-y">${e.empId}</span>
+      <span class="badge ${e.esi==='yes'?'bg-g':'bg-y'}">ESI:${e.esi==='yes'?'✓':'✗'}</span>
+      <span class="badge ${e.pf==='yes'?'bg-b':'bg-y'}">PF:${e.pf==='yes'?'✓':'✗'}</span>
+      ${e.basic?'<span class="badge bg-a">₹'+e.basic.toLocaleString('en-IN')+'</span>':''}
+    </div>
+  </div>`).join('');
+}
+
+// ═══ ATTENDANCE ═══
+let attData={};
+function renderAttList(){
+  const date=document.getElementById('attDatePick').value;
+  if(!date)return;
+  attData=S.att[date]?{...S.att[date]}:{};
+  const el=document.getElementById('attList');
+  if(!S.emp.length){el.innerHTML='<div style="color:var(--tx3);padding:10px">Add employees first</div>';return;}
+  el.innerHTML='<div style="border-radius:var(--rl);border:1px solid rgba(255,255,255,.06);overflow:hidden">'+
+    S.emp.map(e=>{
+      const st=attData[e.id]||'P';
+      return `<div style="display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04)">
+        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,${e.color},${e.color}88);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">${e.name[0]}</div>
+        <div style="flex:1;font-size:12px;font-weight:600;color:var(--tx)">${e.name} <span style="font-size:10px;color:var(--tx3)">${e.empId}</span></div>
+        <div style="display:flex;gap:4px">${['P','A','L','H'].map(s=>`<button class="att-btn att-${s}${st===s?' att-active-'+s:''}" onclick="setAtt('${e.id}','${s}',this,'${date}')">${s}</button>`).join('')}</div>
+      </div>`;
+    }).join('')+'</div>';
+  renderAttSum(date);
+}
+
+function setAtt(eid,st,btn,date){
+  attData[eid]=st;
+  const row=btn.closest('div[style*="display:flex"]');
+  row.querySelectorAll('.att-btn').forEach(b=>{const s=b.textContent;b.className='att-btn att-'+s+(st===s?' att-active-'+s:'');});
+  renderAttSum(date);
+}
+function markAllPresent(){const date=document.getElementById('attDatePick').value;if(!date){toast('Select date','e');return;}S.emp.forEach(e=>{attData[e.id]='P';});renderAttList();}
+function saveAttendance(){const date=document.getElementById('attDatePick').value;if(!date){toast('Select date','e');return;}S.att[date]={...attData};sv('att',S.att);toast('Saved!','s');}
+function renderAttSum(date){
+  const d=S.att[date]||attData||{};const vals=Object.values(d);
+  const P=vals.filter(v=>v==='P').length,A=vals.filter(v=>v==='A').length,L=vals.filter(v=>v==='L').length,H=vals.filter(v=>v==='H').length;
+  const total=S.emp.length;const pct=total>0?Math.round((P/total)*100):0;
+  document.getElementById('attSummary').innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px">
+    <div style="background:var(--gb);border-radius:var(--r);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--grn)">${P}</div><div style="font-size:10px;color:var(--grn)">Present</div></div>
+    <div style="background:var(--rb);border-radius:var(--r);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--red)">${A}</div><div style="font-size:10px;color:var(--red)">Absent</div></div>
+    <div style="background:var(--ab);border-radius:var(--r);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--amb)">${L}</div><div style="font-size:10px;color:var(--amb)">Leave</div></div>
+    <div style="background:var(--bb);border-radius:var(--r);padding:9px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--blu)">${H}</div><div style="font-size:10px;color:var(--blu)">Holiday</div></div>
+  </div><div style="font-size:12px;color:var(--tx2)">Rate: <strong style="color:${pct>=80?'var(--grn)':pct>=60?'var(--amb)':'var(--red)'}">${pct}%</strong> (${P}/${total})</div>`;
+}
+
+// ═══ LEAVE ═══
+function saveLeave(){
+  const emp=document.getElementById('lv_emp').value;if(!emp){toast('Select employee','e');return;}
+  const from=document.getElementById('lv_from').value,to=document.getElementById('lv_to').value;if(!from||!to){toast('Select dates','e');return;}
+  const days=Math.round((new Date(to)-new Date(from))/(864e5))+1;
+  S.leaves.push({id:'lv_'+Date.now(),empId:emp,empName:S.emp.find(e=>e.id===emp)?.name||'Unknown',from,to,days,type:document.getElementById('lv_type').value,status:document.getElementById('lv_status').value,reason:document.getElementById('lv_reason').value});
+  sv('leaves',S.leaves);closeMod('leaveMod');renderLeaveList();toast('Leave applied!','s');
+}
+function renderLeaveList(){
+  const el=document.getElementById('leaveList');
+  document.getElementById('lv_emp').innerHTML='<option value="">Select...</option>'+S.emp.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  if(!S.leaves.length){el.innerHTML='<div style="color:var(--tx3);font-size:12px">No records</div>';return;}
+  el.innerHTML=S.leaves.slice(-8).reverse().map(l=>`<div style="padding:8px 10px;border:1px solid rgba(255,255,255,.06);border-radius:var(--r);margin-bottom:5px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+      <strong style="font-size:12px;color:var(--tx)">${l.empName}</strong>
+      <span class="badge ${l.status==='Approved'?'bg-g':l.status==='Rejected'?'bg-r':'bg-a'}">${l.status}</span>
+    </div>
+    <div style="font-size:10.5px;color:var(--tx3)">${l.type} · ${l.from} – ${l.to} · ${l.days} day(s)</div>
+  </div>`).join('');
+}
+
+// ═══ PAYROLL ═══
+function renderPayrollEmp(){document.getElementById('pr_emp').innerHTML='<option value="">Select...</option>'+S.emp.map(e=>`<option value="${e.id}">${e.name} (${e.empId})</option>`).join('');}
+function calcPayroll(){
+  const basic=+document.getElementById('pr_basic').value||0,hra=+document.getElementById('pr_hra').value||0,da=+document.getElementById('pr_da').value||0,allow=+document.getElementById('pr_allow').value||0,ot=+document.getElementById('pr_ot').value||0;
+  const gross=basic+hra+da+allow,otAmt=ot*(gross/26/8)*2;
+  const esiEE=gross<=21000?Math.round(gross*0.0075):0,esiER=gross<=21000?Math.round(gross*0.0325):0;
+  const pfEE=Math.round((basic+da)*0.12),pfEPS=Math.round(Math.min(basic+da,15000)*0.0833),pfEPF=Math.round(Math.min(basic+da,15000)*0.0367);
+  const net=Math.round(gross+otAmt-esiEE-pfEE);
+  document.getElementById('payslipBox').innerHTML=`<div style="border:1px solid rgba(245,200,66,.2);border-radius:var(--rl);overflow:hidden">
+    <div style="background:var(--s2);padding:10px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font-size:12px;font-weight:700;color:var(--gld)">${document.querySelector('#pr_emp option:checked')?.text||'Employee'}</div><div style="font-size:10px;color:var(--tx3)">${document.getElementById('pr_mon').value}</div></div>
+    <table><tbody>
+      <tr><td style="padding:6px 10px;color:var(--tx2)">Basic</td><td style="padding:6px 10px;color:var(--tx);text-align:right;font-weight:600">₹${basic.toLocaleString('en-IN')}</td></tr>
+      <tr><td style="padding:6px 10px;color:var(--tx2)">HRA+DA+Allow</td><td style="padding:6px 10px;color:var(--tx);text-align:right;font-weight:600">₹${(hra+da+allow).toLocaleString('en-IN')}</td></tr>
+      ${otAmt?`<tr><td style="padding:6px 10px;color:var(--grn)">OT (${ot}hrs×2x)</td><td style="padding:6px 10px;color:var(--grn);text-align:right;font-weight:600">₹${Math.round(otAmt).toLocaleString('en-IN')}</td></tr>`:''}
+      <tr style="background:var(--s2)"><td style="padding:7px 10px;font-weight:700;color:var(--tx)">Gross</td><td style="padding:7px 10px;font-weight:800;color:var(--tx);text-align:right">₹${Math.round(gross+otAmt).toLocaleString('en-IN')}</td></tr>
+      ${esiEE?`<tr><td style="padding:5px 10px;color:var(--red)">ESI (0.75%)</td><td style="padding:5px 10px;color:var(--red);text-align:right">-₹${esiEE.toLocaleString('en-IN')}</td></tr>`:''}
+      <tr><td style="padding:5px 10px;color:var(--red)">PF (12%)</td><td style="padding:5px 10px;color:var(--red);text-align:right">-₹${pfEE.toLocaleString('en-IN')}</td></tr>
+      <tr style="background:linear-gradient(90deg,rgba(0,208,132,.1),transparent)"><td style="padding:9px 10px;font-weight:800;font-size:13px;color:var(--grn)">NET PAY</td><td style="padding:9px 10px;font-weight:900;font-size:15px;color:var(--grn);text-align:right">₹${net.toLocaleString('en-IN')}</td></tr>
+    </tbody></table>
+    <div style="padding:7px 10px;background:var(--s2);font-size:10.5px;color:var(--tx3)">Employer cost: ESI ₹${esiER.toLocaleString('en-IN')} + PF ₹${(pfEPF+pfEPS).toLocaleString('en-IN')}</div>
+  </div>`;
+}
+
+// ═══ ESI/PF ═══
+function calcESI(){
+  const w=+document.getElementById('esi_wages').value||0;
+  if(w>21000){document.getElementById('esiResult').innerHTML='<div style="color:var(--amb);padding:8px;background:var(--ab);border-radius:var(--r)">⚠️ Wages >₹21,000 — ESI NOT applicable</div>';return;}
+  const ee=Math.round(w*0.0075),er=Math.round(w*0.0325);
+  document.getElementById('esiResult').innerHTML=`<div style="background:var(--s2);border-radius:var(--r);padding:9px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--tx2);font-size:12px">Employee (0.75%)</span><span style="font-weight:700">₹${ee.toLocaleString('en-IN')}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--tx2);font-size:12px">Employer (3.25%)</span><span style="font-weight:700">₹${er.toLocaleString('en-IN')}</span></div>
+    <div style="display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid rgba(255,255,255,.06)"><span style="color:var(--grn);font-size:12px;font-weight:700">Total ESI</span><span style="color:var(--grn);font-weight:800">₹${(ee+er).toLocaleString('en-IN')}</span></div>
+  </div>`;
+}
+function calcPF(){
+  const b=+document.getElementById('pf_basic').value||0;
+  const pfBase=Math.min(b,15000),pfEE=Math.round(b*0.12),eps=Math.round(pfBase*0.0833),epf=Math.round(pfBase*0.0367);
+  document.getElementById('pfResult').innerHTML=`<div style="background:var(--s2);border-radius:var(--r);padding:9px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="color:var(--tx2);font-size:11px">Employee (12%)</span><span style="font-weight:700">₹${pfEE.toLocaleString('en-IN')}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="color:var(--tx2);font-size:11px">EPF (3.67%)</span><span style="font-weight:700">₹${epf.toLocaleString('en-IN')}</span></div>
+    <div style="display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid rgba(255,255,255,.06)"><span style="color:var(--grn);font-size:11px;font-weight:700">EPS (8.33%)</span><span style="color:var(--grn);font-weight:800">₹${eps.toLocaleString('en-IN')}</span></div>
+  </div>`;
+}
+function renderESIPF(){
+  const el=document.getElementById('esipfBody');
+  if(!S.emp.length){el.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:16px">Add employees</td></tr>';return;}
+  el.innerHTML=S.emp.map(e=>{
+    const g=e.gross||e.basic;const esiA=e.esi==='yes'&&g<=21000;
+    const esiEE=esiA?Math.round(g*0.0075):0,esiER=esiA?Math.round(g*0.0325):0;
+    const pfA=e.pf==='yes',pfBase=Math.min(e.basic,15000);
+    const pfEE=pfA?Math.round(e.basic*0.12):0,pfEPS=pfA?Math.round(pfBase*0.0833):0,pfEPF=pfA?Math.round(pfBase*0.0367):0;
+    const net=(g||0)-(esiEE+pfEE);
+    return `<tr><td style="font-weight:600;color:var(--tx)">${e.name}<br><span style="font-size:9px;color:var(--tx3)">${e.empId}</span></td>
+    <td>₹${g?.toLocaleString('en-IN')||'—'}</td>
+    <td>${esiEE?'₹'+esiEE.toLocaleString('en-IN'):'<span class="badge bg-y">N/A</span>'}</td>
+    <td>${esiER?'₹'+esiER.toLocaleString('en-IN'):'<span class="badge bg-y">N/A</span>'}</td>
+    <td>${pfEE?'₹'+pfEE.toLocaleString('en-IN'):'<span class="badge bg-y">N/A</span>'}</td>
+    <td>${pfEPF?'₹'+pfEPF.toLocaleString('en-IN'):'<span class="badge bg-y">N/A</span>'}</td>
+    <td>${pfEPS?'₹'+pfEPS.toLocaleString('en-IN'):'<span class="badge bg-y">N/A</span>'}</td>
+    <td style="color:var(--grn);font-weight:700">₹${net.toLocaleString('en-IN')}</td></tr>`;
+  }).join('');
+}
+
+// ═══ POSH + TRAINING ═══
+function saveICC(){const n=document.getElementById('icc_name').value.trim();if(!n){toast('Name required','e');return;}S.icc.push({id:'icc_'+Date.now(),name:n,desig:document.getElementById('icc_desig').value,role:document.getElementById('icc_role').value,phone:document.getElementById('icc_phone').value});sv('icc',S.icc);closeMod('poshMod');renderICC();toast('ICC member added!','s');}
+function renderICC(){const el=document.getElementById('iccList');if(!S.icc.length){el.innerHTML='<div style="color:var(--tx3);font-size:12px">No members yet</div>';return;}el.innerHTML=S.icc.map(m=>`<div style="padding:8px 10px;border:1px solid rgba(255,255,255,.06);border-radius:var(--r);margin-bottom:5px"><div style="font-size:12px;font-weight:700;color:var(--tx)">${m.name}</div><div style="font-size:10.5px;color:var(--tx3)">${m.role} · ${m.desig||'—'} ${m.phone?'· '+m.phone:''}</div></div>`).join('');}
+function saveTraining(){const t=document.getElementById('tr_topic').value.trim(),d=document.getElementById('tr_date').value;if(!t||!d){toast('Date and topic required','e');return;}S.train.push({id:'tr_'+Date.now(),date:d,topic:t,type:document.getElementById('tr_type').value,trainer:document.getElementById('tr_trainer').value,dur:document.getElementById('tr_dur').value,att:document.getElementById('tr_att').value});sv('train',S.train);closeMod('trainMod');renderTraining();toast('Training saved!','s');}
+function renderTraining(){
+  const el=document.getElementById('trainBody');
+  if(!S.train.length){el.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--tx3);padding:16px">No records</td></tr>';return;}
+  el.innerHTML=S.train.slice().reverse().map(t=>`<tr><td>${t.date}</td><td style="font-weight:600;color:var(--tx)">${t.topic}</td><td><span class="badge bg-b" style="font-size:9.5px">${t.type}</span></td><td>${t.trainer||'—'}</td><td>${t.att||'—'}</td><td>${t.dur||'—'}h</td></tr>`).join('');
+  const types=['Fire Safety','POSH Awareness','5S Kaizen','OHS/Safety','First Aid'];
+  const done=S.train.map(x=>x.type);
+  const el2=document.getElementById('mandatoryTrain');
+  if(el2)el2.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px">`+types.map(t=>{const has=done.some(d=>d.includes(t.split(' ')[0]));return `<div style="padding:8px 11px;border-radius:var(--r);background:${has?'var(--gb)':'var(--rb)'};border:1px solid ${has?'rgba(0,208,132,.2)':'rgba(255,68,68,.2)'}"><div style="font-size:11px;font-weight:700;color:${has?'var(--grn)':'var(--red)'}">${has?'✅':'❌'} ${t}</div><div style="font-size:10px;color:var(--tx3)">Annual mandatory</div></div>`;}).join('')+'</div>';
+}
+function dlTraining(){if(!S.train.length){toast('No records','e');return;}let txt='TRAINING REGISTER\n\nDate\tTopic\tType\tTrainer\tAttendees\tHours\n';S.train.forEach(t=>{txt+=`${t.date}\t${t.topic}\t${t.type}\t${t.trainer||'—'}\t${t.att||'—'}\t${t.dur||'—'}\n`;});const blob=new Blob([txt],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Training_Register.txt';a.click();toast('Downloaded!','s');}
+
+// ═══ PROCEDURES ═══
+const PROCEDURES=[
+  {id:'fire',icon:'🔥',name:'Fire Safety Audit Procedure',color:'#FF4444',opening:'Conducted per NBC 2016, IS 2189, IS 2190. TN Fire Service NOC verification mandatory.',steps:[{t:'Opening Meeting',d:'Meet HR Manager + Safety Officer. Explain audit scope, timeline. Sign audit plan. Request: Factory licence, Fire NOC, FE service records, drill register.'},{t:'Document Review',d:'Check Fire NOC validity. Verify FE service certificates (annual IS 2190). Review last 3 fire drill registers. Check FACP annual maintenance cert.'},{t:'Physical Inspection — FEs',d:'Walk EVERY floor. Count FEs vs NBC placement. Check: Gauge green, safety pin, tamper seal, refill date, ISI mark.'},{t:'Detection System (IS 2189)',d:'Test 2 smoke detectors. Observe FACP response time. Check MCP locations (30m rule). Verify sounder audibility.'},{t:'Hydrant System',d:'Open/close 2 hydrant valves. Inspect hose boxes. Check pump house jockey pump pressure.'},{t:'Evacuation Audit',d:'Walk ALL escape routes. Check: exit signs lit, emergency lights functional, no obstructions. Verify assembly point.'},{t:'Worker Interviews (5 min)',d:'Ask: Do you know fire emergency number? Where is nearest FE? Where is assembly point? When was last fire drill?'},{t:'Closing Meeting',d:'Present all findings. Agree on CAPA deadlines. Issue preliminary findings report. Collect signatures.'}]},
+  {id:'disney',icon:'⭐',name:'Disney ILS Audit Procedure',color:'#A855F7',opening:'Disney International Labour Standards audit — 4 pillar assessment. No prior notification to workers before interview selection.',steps:[{t:'Pre-Audit Preparation',d:'Review previous audit report and all open CARs. Download latest Disney ILS standards. Prepare worker interview checklist.'},{t:'Opening Meeting',d:'Meet: MD, HR, Production Head, Safety Officer. Explain Disney ILS 4 pillars. Request documents: Payroll 3 months, T&A records, ID copies.'},{t:'Document Review — Labour',d:'Verify age proof for all workers. Check payslips: Is basic ≥ TN minimum wage? Is OT at double rate? Are ESI/PF deductions correct?'},{t:'CTPAT Security',d:'Check perimeter fence. Test access control: visitor log, ID badge system. Review CCTV coverage (90-day). Count ISO 17712 seals.'},{t:'Oeko-Tex / RSL Check',d:'Review NABL lab test certificate for RSL. Check MSDS for all chemicals. Verify no banned azo dye chemicals.'},{t:'H&S Floor Inspection',d:'Check all machine guards in place. Verify PPE usage 100%. Check chemical storage: MSDS accessible, PPE available, spill kit.'},{t:'Worker Interviews (10 min)',d:'Select workers randomly. Private interviews. Ask: Age and ID, Wage amount, Can you refuse OT? Do you know grievance process?'},{t:'Closing Meeting & CAR',d:'Categorize findings: Zero Tolerance / Priority 1 / Priority 2 / Priority 3. Issue Disney CAR form for each finding.'}]},
+  {id:'sedex',icon:'🤝',name:'SEDEX SMETA 6.1 Procedure',color:'#4488FF',opening:'SMETA 6.1 four-pillar audit per Sedex best practice guidance. Confidential worker interviews are core.',steps:[{t:'Pre-Audit: Request SMETA PAQ',d:'Get completed SMETA PAQ from factory. Review and identify risk areas. Prepare verification plan.'},{t:'Opening Meeting',d:'Explain SMETA methodology and confidentiality. Request: Wage records 3 months, T&A records, Age verification docs.'},{t:'Document Review — Wages',d:'Pick 10 random worker files. Verify: Age proof present, Wage ≥ TN minimum, OT at 1.5x minimum.'},{t:'Child Labour Verification',d:'Identify youngest-looking workers. Verify age proof — Aadhaar, school certificate. Any worker under 15: IMMEDIATE Zero Tolerance.'},{t:'Forced Labour Assessment',d:'Check: Do workers hold their own ID? Is OT genuinely voluntary? Are there any deposits/bonds? Can workers resign freely?'},{t:'H&S Assessment',d:'Check PPE available and used. First aid accessible and stocked. Emergency exits unblocked. Drinking water clean.'},{t:'Worker Interviews (SMETA)',d:'Select 10% of workforce minimum. Private interviews. Use SMETA worker interview form.'},{t:'SMETA Report Writing',d:'Categorize: Zero Tolerance / Non-Compliance / Observation / Good Practice. Upload to SEDEX platform within 5 working days.'}]}
+];
+
+function renderProcedures(){
+  const el=document.getElementById('proceduresContent');
+  el.innerHTML=PROCEDURES.map(p=>`
+  <div class="card" style="margin-bottom:14px;border-top:3px solid ${p.color}">
+    <div class="card-t">${p.icon} ${p.name}</div>
+    <div style="background:var(--s2);padding:10px 13px;border-radius:var(--r);margin-bottom:12px;font-size:12px;color:var(--tx2);line-height:1.6;border-left:3px solid ${p.color}">${p.opening}</div>
+    <div>${p.steps.map((s,i)=>`<div class="proc-step"><div class="step-num" style="background:${p.color}">${i+1}</div><div class="step-body"><div class="step-title">${s.t}</div><div class="step-desc">${s.d}</div></div></div>`).join('')}</div>
+  </div>`).join('');
+}
+
+// ═══ AUDIT DATABASE ═══
+const ADB={
+  fire:{id:'fire',name:'Fire Safety Audit',icon:'🔥',color:'#FF4444',standard:'NBC 2016 / IS 2189 / IS 2190 / TAC / TN Fire Act',description:'NBC 2016 FEs, IS 2189 detection, wet riser, FACP, evacuation, TN Fire NOC',docs:['Fire Safety Policy','Evacuation Plan','Fire Drill Register','FE Inspection Card','Hot Work Permit','Fire NOC Copy'],
+   cats:[
+    {id:'fe',title:'🔥 Fire Extinguishers (IS 2190)',items:[
+      {q:'FEs at all NBC locations — max 15m walking distance',ref:'NBC 2016 Cl.4.4',c:true},
+      {q:'Correct type: Class A=Water/Foam | Class B=CO2/DCP | Class E=CO2 ONLY',ref:'IS 2190',c:true},
+      {q:'ISI mark on all FEs — IS 15683 certification',ref:'IS 15683',c:false},
+      {q:'Refill within 12 months — valid certificate filed',ref:'IS 2190',c:true},
+      {q:'Pressure gauge in GREEN zone — not expired',ref:'IS 2190',c:true},
+      {q:'Safety pin intact, tamper seal unbroken',ref:'IS 2190',c:false},
+      {q:'Annual hydraulic pressure test records maintained',ref:'IS 2190',c:false},
+      {q:'CO2 in server room, LT panel, electrical rooms only',ref:'NBC 2016',c:true},
+      {q:'ABC DCP in generator, kitchen, LPG storage areas',ref:'NBC 2016',c:true},
+      {q:'Mounting height ≤1.5m from floor — accessible',ref:'IS 2190',c:false},
+      {q:'FE sign visible from 10m — photoluminescent red sign',ref:'IS 2190',c:false},
+      {q:'Monthly inspection card on each FE — signed',ref:'TAC',c:false}
+    ]},
+    {id:'fd',title:'🔔 Detection & Alarm (IS 2189)',items:[
+      {q:'Smoke detectors functional — tested within 6 months',ref:'IS 2189',c:true},
+      {q:'Heat detectors in kitchen, boiler, generator areas',ref:'IS 2189',c:true},
+      {q:'Detectors clean — no dust, paint or physical damage',ref:'IS 2189',c:false},
+      {q:'MCPs within 30m walking distance from any point',ref:'IS 2189',c:true},
+      {q:'FACP: green indicator — no fault or trouble lamps',ref:'IS 2189',c:true},
+      {q:'FACP battery backup: 24 hours standby + 30 min alarm',ref:'IS 2189',c:true},
+      {q:'All zones labelled on FACP panel',ref:'IS 2189',c:false},
+      {q:'Sounder audible ≥65dB throughout premises',ref:'IS 2189',c:true},
+      {q:'Annual OEM service certificate — current',ref:'IS 2189',c:false}
+    ]},
+    {id:'fh',title:'💧 Hydrant & Wet Riser',items:[
+      {q:'All hydrant valves operational — no leaks',ref:'TAC/NBC',c:true},
+      {q:'Each box: hose (15m) + nozzle + spanner',ref:'TAC',c:true},
+      {q:'Wet riser pressure ≥3.5 kg/cm² at topmost outlet',ref:'TAC/NBC',c:true},
+      {q:'Main fire pump auto-start — tested within 3 months',ref:'TAC/NBC',c:true},
+      {q:'Diesel standby pump auto-starts independently',ref:'TAC/NBC',c:true},
+      {q:'Fire water sump ≥50% full at all times',ref:'NBC 2016',c:true},
+      {q:'Quarterly pump running test records maintained',ref:'TAC',c:false}
+    ]},
+    {id:'ev',title:'🚨 Emergency & Evacuation',items:[
+      {q:'Emergency lights: 3-hour battery backup — tested monthly',ref:'IS 3646',c:true},
+      {q:'Exit signs illuminated on ALL escape routes',ref:'IS 3646',c:true},
+      {q:'Fire escape stairways COMPLETELY CLEAR — no storage',ref:'NBC 2016',c:true},
+      {q:'Fire doors self-closing and latching — no wedges',ref:'IS 3614',c:true},
+      {q:'Evacuation plan displayed on each floor',ref:'NBC 2016',c:false},
+      {q:'Assembly point marked — all workers know location',ref:'NBC 2016',c:false},
+      {q:'Fire drill within last 6 months — attendance record',ref:'NBC 2016',c:false},
+      {q:'Floor wardens: identified, trained, listed',ref:'NBC 2016',c:false},
+      {q:'TN Fire Service NOC — valid and current',ref:'TN Fire Act',c:true},
+      {q:'Hot work permit system — records available',ref:'NBC 2016',c:false}
+    ]}
+  ]},
+  factory:{id:'factory',name:'Factory & Labour Compliance',icon:'🏭',color:'#F59E0B',standard:'TN Factories Act / ESI / EPF / Min Wages / POSH / CLRA',description:'Factory licence, welfare, wages, ESI/PF, OHS under TN Factories Act',docs:['Factory Licence','ESI Certificate','PF Registration','Wage Register Form III','POSH Policy','Accident Register Form 26'],
+   cats:[
+    {id:'lic',title:'📋 Licences',items:[
+      {q:'Factory Licence (Form 4) valid — displayed in factory',ref:'Factories Act S.6',c:true},
+      {q:'ESI Form-1 registration certificate available',ref:'ESI Act',c:true},
+      {q:'PF/EPFO Registration Certificate available',ref:'EPF Act',c:true},
+      {q:'Contract Labour Licence if contractors present',ref:'CLRA 1970',c:true},
+      {q:'TNPCB Consent to Operate (CTO) valid',ref:'TNPCB',c:true}
+    ]},
+    {id:'wages',title:'💰 Wages & Benefits',items:[
+      {q:'Wages ≥ TN Min Wage — Unskilled ≥₹8,892/month',ref:'Min Wages Act',c:true},
+      {q:'Wages paid before 7th of following month',ref:'Payment of Wages',c:true},
+      {q:'Payslips issued to ALL workers monthly',ref:'Payment of Wages',c:false},
+      {q:'ESI: ER 3.25% + EE 0.75% — remitted by 15th',ref:'ESI Act',c:true},
+      {q:'PF: EE 12% + ER 12% — remitted by 15th',ref:'EPF Act',c:true},
+      {q:'Overtime at DOUBLE ordinary rate (not flat)',ref:'Factories Act S.59',c:true},
+      {q:'Annual bonus (8.33% to 20%) paid per Bonus Act',ref:'Bonus Act',c:false}
+    ]},
+    {id:'welfare',title:'🏥 Welfare (Factories Act)',items:[
+      {q:'Potable drinking water within 6m of workplace',ref:'Factories Act S.18',c:true},
+      {q:'Separate toilets 1:25 ratio — men and women',ref:'Factories Act S.19',c:true},
+      {q:'First aid boxes — 1 per 150 workers — stocked',ref:'Factories Act S.45',c:true},
+      {q:'Canteen if >250 workers — mandatory',ref:'Factories Act S.46',c:false},
+      {q:'Crèche if >30 women workers',ref:'Factories Act S.48',c:false}
+    ]},
+    {id:'ohs',title:'⛑️ OHS & Safety',items:[
+      {q:'PPE provided FREE — 100% usage monitored',ref:'Factories Act S.35',c:true},
+      {q:'Machine guards on all dangerous moving parts',ref:'Factories Act S.21',c:true},
+      {q:'MSDS for ALL hazardous chemicals',ref:'Factories Act S.41F',c:true},
+      {q:'Accident Register Form 26 maintained',ref:'Factories Act S.88',c:true},
+      {q:'NO CHILD LABOUR UNDER 14 YEARS',ref:'Child Labour Act',c:true},
+      {q:'Working hours ≤48/week and ≤9/day',ref:'Factories Act S.51/54',c:true},
+      {q:'POSH ICC with external member',ref:'POSH Act 2013',c:true},
+      {q:'POSH policy in Tamil and English',ref:'POSH Act 2013',c:false}
+    ]}
+  ]},
+  sedex:{id:'sedex',name:'SEDEX SMETA Social Audit',icon:'🤝',color:'#4488FF',standard:'SEDEX SMETA 6.1 / SA8000:2014 / ETI Base Code / ILO',description:'4-pillar social audit: child/forced labour, wages, hours, discrimination, H&S',docs:['SMETA PAQ','SA8000 Gap Assessment','Worker Interview Template','Payslips 3 months','T&A Records'],
+   cats:[
+    {id:'cl',title:'👶 Child Labour (SA8000 / ILO 138)',items:[
+      {q:'No workers under 15 — ALL age proofs on file',ref:'SA8000 Cl.1/ILO 138',c:true},
+      {q:'Young workers 15-18 NOT in hazardous processes',ref:'SA8000 Cl.1',c:true},
+      {q:'Remediation plan if child found — school support',ref:'SA8000 Cl.1',c:false}
+    ]},
+    {id:'fl',title:'⛓️ Forced Labour (SA8000 / ILO 29)',items:[
+      {q:'No forced, bonded or trafficked labour',ref:'SA8000 Cl.2',c:true},
+      {q:'Workers free to resign — reasonable notice',ref:'SA8000 Cl.2',c:true},
+      {q:'NO original ID documents withheld',ref:'SMETA 6.1',c:true},
+      {q:'No excessive recruitment fees',ref:'SMETA 6.1',c:true},
+      {q:'Overtime genuinely voluntary — no penalty for refusal',ref:'SA8000 Cl.2',c:true},
+      {q:'No deposit or bond for employment',ref:'SA8000 Cl.2',c:true}
+    ]},
+    {id:'hs',title:'🛡️ Health & Safety (SA8000 Cl.3)',items:[
+      {q:'Senior H&S rep designated with written authority',ref:'SA8000 Cl.3',c:true},
+      {q:'PPE provided FREE — documented and enforced',ref:'SA8000 Cl.3',c:true},
+      {q:'Safe drinking water and clean sanitary facilities',ref:'SA8000 Cl.3',c:true},
+      {q:'First aid — stocked + trained first aider always',ref:'SA8000 Cl.3',c:true},
+      {q:'Emergency exits unobstructed, illuminated, signed',ref:'SA8000 Cl.3',c:true},
+      {q:'Regular OHS training with signed attendance',ref:'SA8000 Cl.3',c:false}
+    ]},
+    {id:'wp',title:'💰 Wages (SA8000 Cl.8)',items:[
+      {q:'Basic wage ≥ legal minimum — verified',ref:'SA8000 Cl.8',c:true},
+      {q:'Wages paid in full and on time',ref:'SA8000 Cl.8',c:true},
+      {q:'Payslips — all deductions clearly itemized',ref:'SA8000 Cl.8',c:false},
+      {q:'OT at premium rate minimum 1.5x',ref:'SA8000 Cl.8',c:true},
+      {q:'All statutory benefits (ESI/PF/bonus/leave) provided',ref:'SA8000 Cl.8',c:true}
+    ]},
+    {id:'wh',title:'⏰ Working Hours (SA8000 / ILO 1)',items:[
+      {q:'Regular hours ≤48/week per ILO Convention 1',ref:'SA8000 Cl.7',c:true},
+      {q:'Total with OT ≤60 hours/week maximum',ref:'SA8000 Cl.7',c:true},
+      {q:'Min 1 day off per 7 days — verified in T&A',ref:'SA8000/ILO 14',c:true},
+      {q:'T&A records accurate — not falsified',ref:'SA8000 Cl.7',c:true}
+    ]}
+  ]},
+  disney:{id:'disney',name:'Disney ILS & CTPAT Brand Audit',icon:'⭐',color:'#A855F7',standard:'Disney ILS / CTPAT 12 Criteria / Oeko-Tex 100 / ZDHC MRSL',description:'Disney 4-pillar ILS + CTPAT security + Oeko-Tex chemical compliance',docs:['Disney ILS Self-Assessment','CTPAT Security Profile','RSL Test Report (NABL)','ZDHC Chemical Inventory'],
+   cats:[
+    {id:'d1',title:'⭐ Labour Standards',items:[
+      {q:'No child labour — min 15 yrs — all IDs on file',ref:'Disney ILS Std.1',c:true},
+      {q:'No forced, bonded or trafficked labour',ref:'Disney ILS Std.2',c:true},
+      {q:'No corporal punishment or mental coercion',ref:'Disney ILS Std.3',c:true},
+      {q:'Non-discrimination policy — displayed, workers aware',ref:'Disney ILS Std.4',c:true},
+      {q:'Freedom of association — worker voice mechanism',ref:'Disney ILS Std.5',c:false},
+      {q:'Wages ≥ min wage — all statutory benefits paid',ref:'Disney ILS Std.6',c:true},
+      {q:'Hours ≤60/week — 1 day off/7 days — verified',ref:'Disney ILS Std.7',c:true},
+      {q:'Disney licensing agreement current and valid',ref:'Disney ILS',c:true},
+      {q:'No unapproved subcontracting or outsourcing',ref:'Disney ILS',c:true}
+    ]},
+    {id:'d2',title:'🛡️ H&S (Disney Pillar 2)',items:[
+      {q:'OHS management system documented',ref:'Disney Pillar 2',c:true},
+      {q:'Emergency response drills — min 2/year',ref:'Disney Pillar 2',c:true},
+      {q:'All exits functional, unblocked, illuminated',ref:'Disney Pillar 2',c:true},
+      {q:'Chemical safety: MSDS, PPE, spill kit present',ref:'Disney Pillar 2',c:true},
+      {q:'Machine guards on all dangerous parts',ref:'Disney Pillar 2',c:true}
+    ]},
+    {id:'ctpat',title:'🔒 CTPAT Security',items:[
+      {q:'Perimeter fencing ≥1.8m — no gaps or damage',ref:'CTPAT Crit.1',c:true},
+      {q:'Access control: photo ID badges, visitor log',ref:'CTPAT Crit.2',c:true},
+      {q:'CCTV all critical areas — 90-day retention',ref:'CTPAT Crit.3',c:true},
+      {q:'ISO 17712 high-security seals on ALL export containers',ref:'CTPAT Crit.5',c:true},
+      {q:'Background verification all permanent employees',ref:'CTPAT Crit.7',c:true},
+      {q:'Cargo inspection before stuffing — anomaly reporting',ref:'CTPAT Crit.4',c:true}
+    ]},
+    {id:'otek',title:'🧪 Oeko-Tex RSL/ZDHC',items:[
+      {q:'RSL compliance — NABL lab test certificate',ref:'Oeko-Tex RSL',c:true},
+      {q:'MSDS for ALL chemicals — accessible at point of use',ref:'ZDHC MRSL 3.1',c:true},
+      {q:'No banned azo dyes — NABL lab certificate',ref:'Oeko-Tex 100',c:true},
+      {q:'Formaldehyde: ≤75mg/kg adults | ≤20mg/kg babies',ref:'Oeko-Tex 100',c:true},
+      {q:'No heavy metals: Pb≤0.2 | Cd≤0.1 | Cr VI=0',ref:'Oeko-Tex 100',c:true},
+      {q:'pH: 4.0–7.5 for skin-contact articles',ref:'Oeko-Tex 100',c:false}
+    ]}
+  ]},
+  fivs:{id:'fivs',name:'5S / 4S Workplace Audit',icon:'✨',color:'#00D084',standard:'5S Kaizen / Toyota Production System / Lean',description:'Sort, Set-in-Order, Shine, Standardize, Sustain — visual management culture',docs:['5S Score Card','Red Tag Form','Visual Standards Photo Book','5S Training Register'],
+   cats:[
+    {id:'s1',title:'1️⃣ Sort (Seiri)',items:[
+      {q:'No unnecessary items anywhere — red tag active',ref:'5S S1',c:false},{q:'Red tag area — items reviewed within 30 days',ref:'5S S1',c:false},
+      {q:'No obsolete documents at workstations',ref:'5S S1',c:false},{q:'Broken tools removed or tagged for repair',ref:'5S S1',c:false},{q:'WIP within min-max defined limits',ref:'5S S1',c:false}
+    ]},
+    {id:'s2',title:'2️⃣ Set in Order (Seiton)',items:[
+      {q:'Every item has labelled designated location',ref:'5S S2',c:false},{q:'Floor markings: Yellow=walkway | White=equipment | Red=reject',ref:'5S S2',c:false},
+      {q:'Shadow boards for tools — missing items visible',ref:'5S S2',c:false},{q:'No trip hazards — cables/hoses properly routed',ref:'5S S2',c:false},{q:'FIFO inventory flow — oldest stock first',ref:'5S S2',c:false}
+    ]},
+    {id:'s3',title:'3️⃣ Shine (Seiso)',items:[
+      {q:'Workstations clean — no dust, oil, chips, debris',ref:'5S S3',c:false},{q:'Machines clean inside and out — no oil leaks',ref:'5S S3',c:false},
+      {q:'Floors clean — no spillage, stains or hazards',ref:'5S S3',c:false},{q:'Cleaning schedule posted and signed daily',ref:'5S S3',c:false}
+    ]},
+    {id:'s4',title:'4️⃣ Standardize (Seiketsu)',items:[
+      {q:'5S photo standards booklet — current photos match',ref:'5S S4',c:false},{q:'Consistent colour coding throughout plant',ref:'5S S4',c:false},
+      {q:'Visual work instructions at all workstations',ref:'5S S4',c:false},{q:'5S area ownership clearly assigned',ref:'5S S4',c:false}
+    ]},
+    {id:'s5',title:'5️⃣ Sustain (Shitsuke)',items:[
+      {q:'Regular 5S audits with scores — trend tracked',ref:'5S S5',c:false},{q:'5S scores on visual management board',ref:'5S S5',c:false},
+      {q:'All workers 5S trained — records available',ref:'5S S5',c:false},{q:'Management participates in 5S floor walks',ref:'5S S5',c:false},{q:'Workers proactively self-initiate corrections',ref:'5S S5',c:false}
+    ]}
+  ]},
+  food:{id:'food',name:'Food Safety FSSAI/HACCP',icon:'🍽️',color:'#EF4444',standard:'FSSAI Schedule 4 / HACCP Codex / ISO 22000:2018 / BRC',description:'FSSAI licence, HACCP plan, GMP, pest control, allergens, cold chain, traceability',docs:['HACCP Plan','FSSAI Licence','Pest Control Contract','Allergen Register','Cold Chain Log'],
+   cats:[
+    {id:'flic',title:'📋 Licences',items:[
+      {q:'FSSAI licence valid — displayed at entry',ref:'FSSAI Act 2006',c:true},{q:'Potable water test cert (IS 10500) within 6 months',ref:'IS 10500',c:true},{q:'Food handlers: annual medical fitness cert',ref:'FSSAI Sch.4',c:true}
+    ]},
+    {id:'haccp',title:'🔬 HACCP Plan (7 Principles)',items:[
+      {q:'HACCP team constituted — multi-disciplinary',ref:'Codex HACCP',c:true},{q:'Hazard analysis done for ALL process steps',ref:'HACCP P1',c:true},
+      {q:'All CCPs with critical limits identified',ref:'HACCP P2&3',c:true},{q:'CCP monitoring records — real-time, no blanks',ref:'HACCP P4',c:true},
+      {q:'Corrective action records for ALL deviations',ref:'HACCP P5',c:true},{q:'HACCP verification quarterly',ref:'HACCP P6',c:false},{q:'HACCP documentation — maintained 2 years',ref:'HACCP P7',c:false}
+    ]},
+    {id:'gmp',title:'🧼 GMP / Personal Hygiene',items:[
+      {q:'Handwash at ALL production area entries',ref:'FSSAI/GMP',c:true},{q:'Uniform: hairnet, mask, gloves, apron — 100%',ref:'FSSAI Sch.4',c:true},
+      {q:'No jewellery, mobiles, watches in production',ref:'FSSAI Sch.4',c:true},{q:'Pest control active — zero pest evidence',ref:'FSSAI Sch.4',c:true},{q:'No glass, wood in production (foreign body risk)',ref:'BRC/FSSAI',c:true}
+    ]},
+    {id:'storage',title:'📦 Storage & Traceability',items:[
+      {q:'Raw and finished goods stored separately',ref:'FSSAI/GMP',c:true},{q:'Cold storage temperature logged every 4 hours',ref:'FSSAI',c:true},
+      {q:'Allergens segregated, labelled, controlled',ref:'FSSAI/BRC',c:true},{q:'Batch traceability: RM to dispatch',ref:'ISO 22000',c:true},{q:'Mock recall exercise conducted and recorded',ref:'ISO 22000',c:true}
+    ]}
+  ]},
+  env:{id:'env',name:'Environment ISO 14001/TNPCB',icon:'🌿',color:'#00D084',standard:'ISO 14001:2015 / EP Act / Water Act / HW Rules 2016 / TNPCB',description:'ISO 14001 EMS, TNPCB CTO, ETP performance, hazardous waste management',docs:['Environmental Policy','Aspects & Impacts Register','ETP Daily Log','HW Manifest Form 10','TNPCB CTO'],
+   cats:[
+    {id:'con',title:'📋 TNPCB Consents',items:[
+      {q:'TNPCB Consent to Operate (CTO) valid',ref:'TNPCB/EP Act',c:true},{q:'HW Authorization under HW Rules 2016',ref:'HW Rules 2016',c:true},
+      {q:'All consent conditions complied',ref:'TNPCB CTO',c:true},{q:'Annual Env Statement Form V filed by Sep 30',ref:'EP Rules',c:false}
+    ]},
+    {id:'etp',title:'💧 ETP & Effluent',items:[
+      {q:'ETP operational 24/7 — treating ALL effluent',ref:'Water Act 1974',c:true},{q:'Final pH: 6.5–8.5 — meets TNPCB limits',ref:'TNPCB',c:true},
+      {q:'BOD ≤30 mg/L and COD ≤250 mg/L — lab records',ref:'TNPCB',c:true},{q:'NO ETP bypass under ANY circumstances',ref:'Water Act',c:true},{q:'ETP daily logbook maintained',ref:'TNPCB',c:false}
+    ]},
+    {id:'hw',title:'⚠️ Hazardous Waste',items:[
+      {q:'HW segregated at source — labelled with code',ref:'HW Rules 2016',c:true},{q:'Form 10 manifest for EVERY HW dispatch',ref:'HW Rules 2016',c:true},
+      {q:'HW only to TNPCB-authorized TSDF/recycler',ref:'HW Rules 2016',c:true},{q:'Annual HW return to TNPCB by June 30',ref:'HW Rules 2016',c:false}
+    ]},
+    {id:'ems',title:'🌱 ISO 14001 Requirements',items:[
+      {q:'Environmental policy — MD signed, displayed',ref:'ISO 14001 Cl.5.2',c:false},{q:'Aspects & Impacts register — updated',ref:'ISO 14001 Cl.6.1.2',c:false},
+      {q:'Environmental objectives with targets',ref:'ISO 14001 Cl.6.2',c:false},{q:'Chemical spill response procedure with drill',ref:'ISO 14001 Cl.8.2',c:true},{q:'Internal environmental audit annually',ref:'ISO 14001 Cl.9.2',c:false}
+    ]}
+  ]},
+  quality:{id:'quality',name:'Quality ISO 9001 Audit',icon:'🏆',color:'#4488FF',standard:'ISO 9001:2015 / PDCA / Six Sigma / SPC / CAPA',description:'ISO 9001 clauses 4-10, process control, calibration, NCR/CAPA management',docs:['Quality Policy','CAPA Form','Calibration Register','NCR Register','Internal Audit Report'],
+   cats:[
+    {id:'qc',title:'🏢 Leadership (Cl.4-6)',items:[
+      {q:'Quality policy signed by MD — displayed',ref:'ISO 9001 Cl.5.2',c:false},{q:'Quality objectives — SMART, measured, tracked',ref:'ISO 9001 Cl.6.2',c:false},
+      {q:'Management review — annually — minutes with actions',ref:'ISO 9001 Cl.9.3',c:false},{q:'Risks and opportunities register maintained',ref:'ISO 9001 Cl.6.1',c:false}
+    ]},
+    {id:'proc',title:'⚙️ Process Control (Cl.8)',items:[
+      {q:'Work instructions at all workstations — current',ref:'ISO 9001 Cl.8.5',c:true},{q:'In-process quality checks — documented',ref:'ISO 9001 Cl.8.5',c:true},
+      {q:'Process parameters within control limits',ref:'ISO 9001 Cl.8.5',c:true},{q:'Change control procedure followed',ref:'ISO 9001 Cl.8.5.6',c:false}
+    ]},
+    {id:'calib',title:'📏 Calibration (Cl.7.1.5)',items:[
+      {q:'All instruments in calibration register',ref:'ISO 9001 Cl.7.1.5',c:true},{q:'Calibration certificates current — NABL lab',ref:'ISO 9001 Cl.7.1.5',c:true},
+      {q:'No overdue instruments in production',ref:'ISO 9001 Cl.7.1.5',c:true},{q:'Instruments labelled with next due date',ref:'ISO 9001',c:false}
+    ]},
+    {id:'ncr',title:'🔄 NCR & CAPA (Cl.10)',items:[
+      {q:'Non-conforming product segregated — red tagged',ref:'ISO 9001 Cl.8.7',c:true},{q:'NCR — 5-Why root cause within 24 hours',ref:'ISO 9001 Cl.10.2',c:true},
+      {q:'CAPA verified effective before closure',ref:'ISO 9001 Cl.10.2',c:false},{q:'Customer complaints — CAPA within 7 days',ref:'ISO 9001',c:true}
+    ]}
+  ]},
+  ohs:{id:'ohs',name:'OHS — ISO 45001 Audit',icon:'⛑️',color:'#00C9B1',standard:'ISO 45001:2018 / TN Factories Act / NEBOSH / HIRA',description:'ISO 45001 OHS system, HIRA, permit to work, incident management',docs:['OHS Policy','HIRA Register','PTW Forms','Emergency Response Plan','Incident Register'],
+   cats:[
+    {id:'lead',title:'👑 Leadership (Cl.5)',items:[
+      {q:'OHS policy — MD signed, prominently displayed',ref:'ISO 45001 Cl.5.2',c:false},{q:'Safety committee meets monthly — minutes kept',ref:'ISO 45001 Cl.5.4',c:false},{q:'OHS roles assigned in writing',ref:'ISO 45001 Cl.5.3',c:false}
+    ]},
+    {id:'hira',title:'⚠️ HIRA (Cl.6.1.2)',items:[
+      {q:'HIRA for ALL activities including contractors',ref:'ISO 45001 Cl.6.1.2',c:true},{q:'HIGH risk (≥15) items: controls implemented',ref:'ISO 45001 Cl.6.1.4',c:true},
+      {q:'HIRA reviewed after incidents and changes',ref:'ISO 45001 Cl.6.1.2',c:false},{q:'JSA for all high-risk tasks',ref:'ISO 45001',c:false}
+    ]},
+    {id:'ptw',title:'🔧 Permit to Work',items:[
+      {q:'Hot Work Permit for ALL welding/cutting/grinding',ref:'IS 3016',c:true},{q:'Confined Space permit — gas test, standby person',ref:'ISO 45001',c:true},
+      {q:'WAH permit (>1.8m) — full body harness, anchor',ref:'IS 3696',c:true},{q:'LOTO procedure for ALL electrical maintenance',ref:'ISO 45001',c:true}
+    ]},
+    {id:'incident',title:'📋 Incident Management (Cl.10.2)',items:[
+      {q:'ALL accidents and near-misses reported',ref:'ISO 45001 Cl.10.2',c:true},{q:'5-Why root cause within 24 hours',ref:'ISO 45001 Cl.10.2',c:false},{q:'Reportable accidents notified to Factory Inspector',ref:'Factories Act S.88',c:true}
+    ]},
+    {id:'emerg',title:'🚨 Emergency (Cl.8.2)',items:[
+      {q:'Emergency Response Plan — fire, spill, medical',ref:'ISO 45001 Cl.8.2',c:true},{q:'ERT trained — names and contacts displayed',ref:'ISO 45001 Cl.8.2',c:true},
+      {q:'Mock drills min 2/year — records maintained',ref:'ISO 45001 Cl.8.2',c:false},{q:'Chemical spill kits near all chemical areas',ref:'ISO 45001 Cl.8.2',c:true}
+    ]}
+  ]}
+};
+
+const AM=Object.values(ADB).map(a=>({...a,total:a.cats.reduce((s,c)=>s+c.items.length,0),critical:a.cats.reduce((s,c)=>s+c.items.filter(i=>i.c).length,0)}));
+
+// ═══ KNOWLEDGE BASE ═══
+const KBD={
+fire:`<div class="law-pt"><div class="law-t">FE Type Selection</div><div class="law-d">Class A(wood/paper): Water/Foam/ABC DCP | Class B(oil): CO2/DCP | Class C(gas): DCP | Class E(electrical): CO2 ONLY | Class K(kitchen): Wet Chemical</div></div>
+<div class="law-pt" style="border-color:var(--red)"><div class="law-t" style="color:var(--red)">NBC 2016 Critical Rules</div><div class="law-d">Max 15m walking distance • Annual refill per IS 2190 • ISI mark IS 15683 • Monthly check: gauge/pin/seal • CO2 for electrical areas only</div></div>
+<div class="fine-box"><div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:3px">⚠️ Penalties</div><div style="font-size:11px;color:var(--tx2)">TN Fire Act: ₹5,000–₹50,000 | Factories Act S.92: ₹2 lakh + 2 years jail for fatal accidents</div></div>`,
+factory:`<div class="law-pt"><div class="law-t">TN Minimum Wages 2024-25</div><div class="law-d">Unskilled: ₹8,892 | Semi-skilled: ₹9,447 | Skilled: ₹10,230 | Highly Skilled: ₹11,500/month + VDA</div></div>
+<div class="law-pt" style="border-color:var(--grn)"><div class="law-t" style="color:var(--grn)">ESI</div><div class="law-d">ER: 3.25% | EE: 0.75% | Limit: ≤₹21,000 | Remit by 15th | Late: 12% interest + S.85</div></div>
+<div class="law-pt" style="border-color:var(--blu)"><div class="law-t" style="color:var(--blu)">PF</div><div class="law-d">EE: 12% | ER: 8.33% EPS + 3.67% EPF + 0.5% EDLI + 1.1% Admin | Remit by 15th</div></div>
+<div class="fine-box"><div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:3px">⚠️ Penalties</div><div style="font-size:11px;color:var(--tx2)">Child labour: ₹1–10 lakh + 2-3 yrs jail | POSH: ₹50,000 + double repeat | ESI: 15-25% damages</div></div>`,
+sedex:`<div class="law-pt"><div class="law-t">SMETA 4 Pillars</div><div class="law-d">P1A: Child Labour | P1B: Forced Labour | P1C: Wages | P1D: Hours | P1E: Discrimination | P1F: FOA | P2: H&S | P3: Environment | P4: Business Ethics (optional)</div></div>
+<div class="law-pt" style="border-color:var(--red)"><div class="law-t" style="color:var(--red)">Zero Tolerance</div><div class="law-d">Child under min age • Workers cannot leave • ID documents withheld • Physical abuse • Exits locked during work hours</div></div>
+<div class="law-pt" style="border-color:var(--grn)"><div class="law-t" style="color:var(--grn)">Worker Interview Prep</div><div class="law-d">Workers must know: Minimum wage rate • OT refusal right • Grievance process • POSH process • ESI/PF entitlements • Emergency exits</div></div>`,
+disney:`<div class="law-pt"><div class="law-t">Disney ILS 4 Pillars</div><div class="law-d">P1 Labour: Child, forced, wages, hours, discrimination | P2 H&S: Emergency, chemical, machine | P3 Environment: Pollution, HW | P4 Management: Policy, audit, CAR closure</div></div>
+<div class="law-pt" style="border-color:var(--blu)"><div class="law-t" style="color:var(--blu)">CTPAT 12 Security Criteria</div><div class="law-d">Fencing • Access control • CCTV (90-day) • Container security • ISO 17712 seals • Background checks • Training • Incident reporting</div></div>
+<div class="law-pt" style="border-color:var(--grn)"><div class="law-t" style="color:var(--grn)">Oeko-Tex Limits</div><div class="law-d">pH: 4.0–7.5 (skin) | Formaldehyde: ≤75mg/kg adults | Azo dyes: Zero | Heavy metals: Pb≤0.2, Cd≤0.1, CrVI=0</div></div>`,
+fivs:`<div class="law-pt"><div class="law-t">5S Score Scale</div><div class="law-d">&lt;40%: 🔴 Red | 41-65%: 🟡 Amber | 66-80%: 🟢 Green | 81-90%: 🔵 Excellent | &gt;90%: ⭐ Gold</div></div>
+<div class="law-pt" style="border-color:var(--grn)"><div class="law-t" style="color:var(--grn)">Floor Colour Coding</div><div class="law-d">Yellow: Pedestrian walkway | White: Equipment boundary | Red: Reject/Quarantine | Green: Good stock | Blue: WIP | Orange: Material handling path</div></div>`,
+food:`<div class="law-pt"><div class="law-t">FSSAI Licence Types</div><div class="law-d">Basic: Turnover ≤₹12L | State: ₹12L–₹20Cr | Central: &gt;₹20Cr / imports/exports | Renew 30 days before expiry</div></div>
+<div class="law-pt" style="border-color:var(--grn)"><div class="law-t" style="color:var(--grn)">7 HACCP Principles</div><div class="law-d">P1: Hazard Analysis | P2: Identify CCPs | P3: Critical Limits | P4: Monitor | P5: Corrective Action | P6: Verification | P7: Documentation</div></div>`,
+env:`<div class="law-pt"><div class="law-t">TNPCB ETP Discharge Standards</div><div class="law-d">pH: 6.5–8.5 | BOD: ≤30 mg/L | COD: ≤250 mg/L | TSS: ≤100 mg/L | Oil: ≤10 mg/L</div></div>
+<div class="law-pt" style="border-color:var(--red)"><div class="law-t" style="color:var(--red)">HW Categories</div><div class="law-d">Sch I: Process waste | Sch II: Mercury/Chromium | Sch III: Flammable/Spent oil | Form 10 for EVERY HW consignment | Max 90 days storage</div></div>`,
+quality:`<div class="law-pt"><div class="law-t">ISO 9001:2015 — 7 Clauses</div><div class="law-d">Cl.4 Context | Cl.5 Leadership | Cl.6 Planning | Cl.7 Support | Cl.8 Operations | Cl.9 Evaluation | Cl.10 Improvement</div></div>
+<div class="law-pt" style="border-color:var(--grn)"><div class="law-t" style="color:var(--grn)">CAPA 5-Why Process</div><div class="law-d">1. Problem statement | 2. Containment (same day) | 3. Root cause — ask Why 5 times | 4. Action plan | 5. Implement | 6. Effectiveness check (30 days) | 7. Close with evidence</div></div>`,
+ohs:`<div class="law-pt"><div class="law-t">HIRA Risk Matrix</div><div class="law-d">Likelihood (1-5) × Severity (1-5) = Risk | 1-4: Low | 5-12: Medium | 15-25: HIGH — Stop Work</div></div>
+<div class="law-pt" style="border-color:var(--red)"><div class="law-t" style="color:var(--red)">Hierarchy of Controls</div><div class="law-d">1. ELIMINATE | 2. SUBSTITUTE | 3. ENGINEERING CONTROLS | 4. ADMINISTRATIVE | 5. PPE (last resort only!)</div></div>`
+};
+
+// ═══ LAWS ═══
+const LAWS_DATA=[
+  {icon:'🏭',title:'TN Factories Act 1948',color:'#F59E0B',items:[
+    {t:'Factory Licence (S.6)',d:'Annual renewal — ₹2 lakh penalty + closure for operating without licence. Display original in factory.'},
+    {t:'Working Hours (S.51/54/59)',d:'Max 9 hrs/day | 48 hrs/week | OT: Double rate (not flat!) | Max OT: 50 hrs/quarter | Weekly rest: 1 day/7 days.'},
+    {t:'Child Labour',d:'Under 14: Complete ban. 14-18 (adolescent): No hazardous work. Penalty: ₹1L–₹10L + 2-3 years jail.'},
+    {t:'POSH Act 2013',d:'ICC mandatory ≥10 employees. Annual report to DLC by Jan 31. First: ₹50,000. Repeat: Double + licence cancel.'}
+  ]},
+  {icon:'🏥',title:'ESI Act 1948',color:'#4488FF',items:[
+    {t:'Applicability',d:'All factories with 10+ workers. Wage limit: ₹21,000 gross.'},
+    {t:'Rates',d:'Employer: 3.25% | Employee: 0.75% | Total: 4%. Remit by 15th via esic.nic.in.'},
+    {t:'Penalty',d:'12% interest p.a. + S.85B damages. Directors personally liable.'},
+    {t:'Benefits',d:'Medical (unlimited), Sickness (70% × 91 days), Maternity (26 weeks), Disability, Funeral ₹10,000.'}
+  ]},
+  {icon:'💼',title:'EPF & MP Act 1952',color:'#A855F7',items:[
+    {t:'Applicability',d:'Establishments with 20+ employees. Applicable from day 1 of joining.'},
+    {t:'Contributions',d:'Employee: 12% EPF | Employer: 3.67% EPF + 8.33% EPS + 0.5% EDLI + 1.1% Admin = 13.61% total.'},
+    {t:'EPS Note',d:'EPS on max ₹15,000 wage ceiling. Employee >58 years: No EPS, full 12% to EPF.'},
+    {t:'Penalty',d:'Damages: 5-25%. S.14 prosecution. Directors personally liable.'}
+  ]},
+  {icon:'💰',title:'TN Minimum Wages',color:'#00D084',items:[
+    {t:'Current Rates',d:'Unskilled: ₹8,892 | Semi-skilled: ₹9,447 | Skilled: ₹10,230 | Highly Skilled: ₹11,500/month + VDA.'},
+    {t:'VDA',d:'Revised April & October based on AICPI. Always add current VDA for compliance.'},
+    {t:'Penalty',d:'Below minimum: ₹10,000–₹50,000 per worker. Persistent: ₹1 lakh + jail.'}
+  ]},
+  {icon:'🌿',title:'Environment Laws',color:'#00D084',items:[
+    {t:'EP Act S.15',d:'₹1 lakh + 5 years jail. Continuing: ₹5,000/day extra.'},
+    {t:'TNPCB CTO',d:'No CTO: ₹1L–₹1Cr/day. Apply 4 months before expiry.'},
+    {t:'HW Rules',d:'No manifest: ₹1 lakh. Unauthorized disposal: Prosecution + closure.'},
+    {t:'Water Act',d:'ETP bypass: ₹10,000/day + prosecution + TNPCB closure order.'}
+  ]},
+  {icon:'🍽️',title:'FSSAI Act 2006',color:'#EF4444',items:[
+    {t:'Unsafe Food (S.26)',d:'₹1L–₹10L. Grievous hurt: 6 yrs jail + ₹10L. Death: 7 yrs jail.'},
+    {t:'No Licence',d:'6 months jail + ₹5 lakh. Equipment may be seized.'},
+    {t:'Sub-standard',d:'₹25,000–₹3 lakh. Adulterated: ₹1L–₹5L.'}
+  ]}
+];
+
+// ═══ DOCS ═══
+const DOCS=[
+  {id:'fire',icon:'🔥',name:'Fire Safety Policy',cat:'Fire Safety',gen:co=>`FIRE SAFETY POLICY\n${co?.name||'[Company Name]'} | Date: ${new Date().toLocaleDateString('en-IN')}\n\nRESPONSIBILITIES:\n• MD/CEO: Overall fire safety accountability\n• Safety Officer: Implementation, FE maintenance, drill coordination\n• Floor Wardens: Floor-level emergency coordination (1 per 50 workers)\n• All Employees: Know exits, FE locations, assembly point\n\nFIRE EXTINGUISHER RULES (IS 2190 / NBC 2016):\n• Monthly visual check: gauge green, pin intact, seal unbroken\n• Annual refill and hydraulic test by certified agency\n• ISI mark (IS 15683) mandatory\n• Class E (electrical): CO2 ONLY — never water or DCP!\n\nEVACUATION:\n1. Hear alarm → Stop work → Alert colleagues\n2. Use fire exit ONLY — no lifts\n3. Close doors behind (do not lock)\n4. Proceed to Assembly Point: [specify location]\n5. Floor Warden headcount\n6. Wait for TN Fire Service all-clear: 101\n\nFIRE DRILLS: Minimum 2 per year — records maintained\n\nSigned: _____________________ Date: _______________`},
+  {id:'posh',icon:'⚖️',name:'POSH Policy',cat:'POSH Act 2013',gen:co=>`PREVENTION OF SEXUAL HARASSMENT POLICY\n${co?.name||'[Company Name]'} | POSH Act 2013\n\nSCOPE: All employees, trainees, contractors, visitors.\n\nICC (Internal Complaints Committee):\n• Presiding Officer: _________________\n• Member 1: _________________ | Member 2: _________________\n• External Member (NGO/Lawyer): _________________\n\nCOMPLAINT PROCEDURE:\n1. Written complaint to ICC within 3 months\n2. ICC inquiry within 90 days — both parties heard\n3. Employer action within 60 days of ICC report\n4. All proceedings CONFIDENTIAL\n\nPENALTY: ₹50,000 first offence. Double + licence cancel repeat.\n\nANNUAL REPORT: Submit to DLC by January 31.\n\nSigned: ___________________ Date: ___________________`},
+  {id:'haccp',icon:'🍽️',name:'HACCP Plan Template',cat:'FSSAI / ISO 22000',gen:co=>`HACCP PLAN | ${co?.name||'[Company Name]'}\nDate: ${new Date().toLocaleDateString('en-IN')}\n\nHACCP TEAM: QA Head, Production, Maintenance, QC, Stores\n\nPROCESS FLOW: Receipt → Inspection → Storage → Processing → Packaging → Dispatch\n\nCCP TABLE:\nCCP1 (Cold Storage): Limit ≤5°C | Monitor: Every 4 hours | Action: Transfer + assess if >5°C\nCCP2 (Metal Detector): Test piece pass | Monitor: Every 2 hours | Action: Hold + re-inspect + calibrate\nCCP3 (Cooking): Core temp ≥75°C | Monitor: Every batch | Action: Re-cook if <75°C\n\nVERIFICATION: Daily record review | Monthly internal audit | Annual revalidation\n\nApproved: ___________________ Date: ___________________`},
+  {id:'hira',icon:'⚠️',name:'HIRA Risk Assessment',cat:'ISO 45001',gen:co=>`HIRA | ${co?.name||'[Company Name]'} | Date: ${new Date().toLocaleDateString('en-IN')}\n\nRISK = Likelihood (1-5) × Severity (1-5)\nLow: 1-4 | Medium: 5-12 | HIGH: 15-25\n\nHazard Register:\nForklift | Pedestrian struck | Physical | 3×4=12H | Speed limit+zones | Reduced: 4M\nWelding | Fire/fumes | Fire | 3×3=9H | Hot work permit+PPE | 4M\nChemicals | Skin/eyes | Chemical | 3×3=9H | MSDS+PPE+eyewash | 4M\nWork at height | Fall >1.8m | Physical | 2×4=8H | PTW+full body harness | 4M\n\nReview: After incidents | New equipment | Annual minimum\nApproved: ___________________ Date: ___________________`},
+  {id:'capa',icon:'🔄',name:'CAPA Form',cat:'ISO 9001 / ISO 45001',gen:()=>`CORRECTIVE & PREVENTIVE ACTION (CAPA)\nCAPA No: ___ | Date: ___ | Due: ___\nSource: [ ] Audit [ ] Customer Complaint [ ] NCR [ ] Incident\n\nPROBLEM: _______________________________________________\n\nCONTAINMENT (24 hrs): _______________  By: ___ Date: ___\n\n5-WHY ROOT CAUSE:\nWhy 1: ___ → Why 2: ___ → Why 3: ___ → Why 4: ___ → ROOT CAUSE: ___\n\nCORRECTIVE ACTIONS:\n1. Action: ___ | By: ___ | Due: ___ | Done: ___\n2. Action: ___ | By: ___ | Due: ___ | Done: ___\n\nEFFECTIVENESS CHECK (30 days):\nBy: ___ | Date: ___ | [ ] Effective — Close | [ ] Not effective — Reopen\n\nQA Manager: _________________`},
+  {id:'evac',icon:'🚨',name:'Evacuation Plan',cat:'Fire Safety / NBC 2016',gen:co=>`EMERGENCY EVACUATION PLAN | ${co?.name||'[Company Name]'}\nDate: ${new Date().toLocaleDateString('en-IN')}\n\nEMERGENCY CONTACTS:\nFire: 101 | Ambulance: 108 | Police: 100\nFactory Manager: ___ | Safety Officer: ___\n\nFLOOR WARDENS:\nGround: ___ | First: ___ | Second: ___\n\nASSEMBLY POINT: ___________________________\n\nPROCEDURE:\n1. Alarm → Stop work → Alert floor warden\n2. Use FIRE EXIT only — no lifts\n3. Close doors (do NOT lock)\n4. Walk briskly to Assembly Point\n5. Warden: headcount vs muster roll\n6. Report missing persons IMMEDIATELY\n7. No re-entry until Fire Service ALL CLEAR\n\nPrepared: ___________________ Date: ___________________`}
+];
+
+// ═══ RENDER FUNCTIONS ═══
+function renderKBGrid(){
+  document.getElementById('kbGrid').innerHTML=AM.map(m=>`<div class="kb-card" onclick="openKB('${m.id}')" style="border-top:3px solid ${m.color}">
+    <div style="font-size:24px;margin-bottom:8px">${m.icon}</div>
+    <div style="font-size:13px;font-weight:800;color:var(--tx);margin-bottom:2px">${m.name}</div>
+    <div style="font-size:10.5px;color:var(--tx3);margin-bottom:6px;line-height:1.5">${m.standard}</div>
+    <div style="font-size:11px;color:var(--tx2);line-height:1.6;margin-bottom:8px">${m.description}</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap"><span class="badge bg-y">${m.total} checkpoints</span><span class="badge bg-r">${m.critical} critical</span></div>
+  </div>`).join('');
+}
+function filterKB(q){document.querySelectorAll('.kb-card').forEach(c=>{c.style.display=c.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
+function openKB(id){
+  const m=AM.find(x=>x.id===id);const at=ADB[id];
+  document.getElementById('kbModTitle').textContent=(m?.icon||'')+' '+(m?.name||id);
+  document.getElementById('kbModBody').innerHTML=(KBD[id]||'')+`<div style="margin-top:14px">
+    <div style="font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">FULL CHECKLIST — ${m?.total} ITEMS</div>
+    ${at.cats.map(cat=>`<div style="margin-bottom:10px">
+      <div style="background:var(--s2);padding:8px 12px;font-size:12px;font-weight:700;color:var(--tx);border-left:3px solid ${m?.color};border-radius:var(--r) var(--r) 0 0">${cat.title}</div>
+      ${cat.items.map(it=>`<div style="padding:8px 12px;border:1px solid rgba(255,255,255,.04);border-top:none;font-size:11.5px;display:flex;gap:7px;background:${it.c?'rgba(255,68,68,.04)':'var(--card)'}">
+        <span style="font-size:10px;margin-top:2px">${it.c?'🔴':'⚪'}</span>
+        <div><div style="font-weight:500;color:var(--tx)">${it.q}${it.c?' <strong style="color:var(--red)">· CRITICAL</strong>':''}</div><div style="font-size:10px;color:var(--tx3)">📋 ${it.ref}</div></div>
+      </div>`).join('')}
+    </div>`).join('')}
+  </div>`;
+  openMod('kbMod');
+}
+
+function renderLaws(){
+  document.getElementById('lawsContent').innerHTML=LAWS_DATA.map(l=>`<div class="card" style="margin-bottom:11px;border-top:3px solid ${l.color}">
+    <div class="card-t">${l.icon} ${l.title}</div>
+    ${l.items.map(p=>`<div class="law-pt" style="border-color:${l.color}"><div class="law-t">${p.t}</div><div class="law-d">${p.d}</div></div>`).join('')}
+  </div>`).join('');
+}
+
+function renderDocGrid(){
+  document.getElementById('docGrid').innerHTML=DOCS.map(d=>`<div class="at-card" style="border-top:3px solid var(--blu)">
+    <div class="at-ico">${d.icon}</div><div class="at-name">${d.name}</div><div class="at-std">${d.cat}</div>
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <button class="btn btn-r btn-sm" onclick="genDoc('${d.id}')">📥 Download</button>
+      <button class="btn btn-s btn-sm" onclick="previewDoc('${d.id}')">👁️</button>
+    </div>
+  </div>`).join('');
+}
+function genDoc(id){const d=DOCS.find(x=>x.id===id);const co=S.co.length?S.co[0]:null;const txt=d.gen(co);const blob=new Blob([txt],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.name.replace(/\s+/g,'_')+'.txt';a.click();toast('Downloaded!','s');}
+function previewDoc(id){const d=DOCS.find(x=>x.id===id);const co=S.co.length?S.co[0]:null;const txt=d.gen(co);document.getElementById('kbModTitle').textContent=d.icon+' '+d.name;document.getElementById('kbModBody').innerHTML=`<div style="background:var(--s2);border-radius:var(--r);padding:12px;font-size:11.5px;line-height:1.9;font-family:var(--fm);white-space:pre-wrap;max-height:55vh;overflow-y:auto;color:var(--tx2)">${txt}</div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn btn-r btn-sm" onclick="genDoc('${id}');closeMod('kbMod')">📥 Download</button></div>`;openMod('kbMod');}
+
+// ═══ AUDIT ENGINE ═══
+function populateNewAuditCo(){
+  const sel=document.getElementById('na_co');
+  sel.innerHTML='<option value="">Select client...</option>'+S.co.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+function startAudit(typeId){
+  if(!isPremium()){showPremiumPrompt('new-audit');return;}
+  const coId=document.getElementById('na_co').value;
+  const aud=document.getElementById('na_au').value.trim();
+  if(!coId){toast('Select client!','e');return;}
+  if(!aud){toast('Enter auditor name!','e');return;}
+  const co=S.co.find(c=>c.id===coId);
+  const at=ADB[typeId];
+  S.curAudit={id:'aud_'+Date.now(),typeId,coId,coName:co?.name||'Unknown',aud,date:document.getElementById('na_dt').value,ref:document.getElementById('na_ref').value||'AUD-'+Date.now()};
+  S.curData={};
+  document.getElementById('audCoName').textContent=(co?.name||'Unknown')+' — '+at.name;
+  document.getElementById('audMeta').textContent='Auditor: '+aud+' | Date: '+S.curAudit.date+' | Ref: '+S.curAudit.ref;
+  document.getElementById('audStdTags').innerHTML=at.standard.split('/').slice(0,3).map(s=>`<span class="badge bg-b">${s.trim()}</span>`).join('');
+  renderChecklist(at);
+  navigateTo('active-audit',true);
+  updateScore();
+}
+
+function renderChecklist(at){
+  document.getElementById('auditChecklist').innerHTML=at.cats.map(cat=>`
+  <div class="acc">
+    <div class="acc-head open" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')" style="border-left-color:${at.color}">
+      <span>${cat.title} <span style="font-size:10px;color:var(--tx3);font-weight:400">(${cat.items.length})</span></span><span class="acc-arr">▼</span>
+    </div>
+    <div class="acc-body open">
+      ${cat.items.map((it,i)=>`<div class="chk-row">
+        <div class="${it.c?'crit-dot':'norm-dot'}"></div>
+        <div class="chk-q">
+          <div class="chk-txt">${it.q}${it.c?' <span style="background:var(--rb);color:var(--red);font-size:9px;font-weight:800;padding:1px 5px;border-radius:3px">CRITICAL</span>':''}</div>
+          <div class="chk-ref">📋 ${it.ref}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+          <button class="status-btn st-p" id="stb_${cat.id}_${i}" onclick="cycleStatus('${cat.id}','${i}')">—</button>
+          <input type="text" placeholder="Remark..." style="padding:3px 7px;background:var(--s2);border:1px solid rgba(255,255,255,.08);border-radius:6px;color:var(--tx);font-size:10.5px;width:100px" oninput="setRmk('${cat.id}','${i}',this.value)">
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`).join('');
+}
+
+const SQ=['pending','ok','fail','na'];
+const SL={pending:'—',ok:'✅ OK',fail:'❌ FAIL',na:'N/A'};
+const SC={pending:'st-p',ok:'st-ok',fail:'st-f',na:'st-na'};
+
+function cycleStatus(catId,idx){
+  const key=catId+'_'+idx;
+  const cur=S.curData[key]?.status||'pending';
+  const nxt=SQ[(SQ.indexOf(cur)+1)%4];
+  if(!S.curData[key])S.curData[key]={};
+  S.curData[key].status=nxt;
+  const btn=document.getElementById('stb_'+key);
+  if(btn){btn.textContent=SL[nxt];btn.className='status-btn '+SC[nxt];}
+  updateScore();
+}
+function setRmk(c,i,v){const k=c+'_'+i;if(!S.curData[k])S.curData[k]={};S.curData[k].remark=v;}
+
+function updateScore(){
+  if(!S.curAudit)return;
+  const at=ADB[S.curAudit.typeId];
+  const all=at.cats.flatMap(c=>c.items.map((it,i)=>({...it,key:c.id+'_'+i})));
+  let ok=0,fail=0,na=0;
+  all.forEach(it=>{const s=S.curData[it.key]?.status||'pending';if(s==='ok')ok++;else if(s==='fail')fail++;else if(s==='na')na++;});
+  const sc=(ok+fail)>0?Math.round((ok/(ok+fail))*100):0;
+  const col=sc>=75?'var(--grn)':sc>=50?'var(--amb)':'var(--red)';
+  document.getElementById('audScoreVal').textContent=sc+'%';
+  document.getElementById('audScoreVal').style.color=col;
+  document.getElementById('audScoreRing').style.borderColor=col;
+  document.getElementById('audProgress').textContent=ok+' OK · '+fail+' Fail · '+na+' N/A · '+(all.length-ok-fail-na)+' Pending';
+  const pct=all.length?Math.round(((ok+fail+na)/all.length)*100):0;
+  const pb=document.getElementById('audProgBar');
+  pb.style.width=pct+'%';
+  pb.className='pb '+(sc>=75?'pb-g':sc>=50?'pb-a':'pb-r');
+}
+function resetChecklist(){S.curData={};if(S.curAudit)renderChecklist(ADB[S.curAudit.typeId]);updateScore();toast('Reset done','i');}
+
+function saveAudit(){
+  if(!S.curAudit){toast('No active audit!','e');return;}
+  const at=ADB[S.curAudit.typeId];
+  const all=at.cats.flatMap(c=>c.items.map((it,i)=>({...it,key:c.id+'_'+i})));
+  let ok=0,fail=0,na=0;
+  all.forEach(it=>{const s=S.curData[it.key]?.status||'pending';if(s==='ok')ok++;else if(s==='fail')fail++;else if(s==='na')na++;});
+  const sc=(ok+fail)>0?Math.round((ok/(ok+fail))*100):0;
+  const saved={...S.curAudit,data:{...S.curData},score:sc,ok,fail,na,total:all.length,savedAt:new Date().toISOString()};
+  const idx=S.aud.findIndex(a=>a.id===saved.id);
+  if(idx>=0)S.aud[idx]=saved;else S.aud.unshift(saved);
+  sv('aud',S.aud.slice(0,200));
+  updateStats();toast('✅ Audit saved!','s');
+}
+
+function genReport(){
+  if(!S.curAudit){toast('No active audit!','e');return;}
+  saveAudit();
+  renderReportPage(S.aud.find(a=>a.id===S.curAudit.id)||S.curAudit);
+  nav('reports');
+}
+
+function renderReportPage(audit){
+  const at=ADB[audit.typeId];if(!at)return;
+  const all=at.cats.flatMap(c=>c.items.map((it,i)=>({...it,key:c.id+'_'+i})));
+  const fails=all.filter(it=>(audit.data?.[it.key]?.status)==='fail');
+  const crits=fails.filter(it=>it.c);
+  const sc=audit.score||0;
+  const g=sc>=90?'A+':sc>=80?'A':sc>=70?'B+':sc>=60?'B':sc>=50?'C':'D';
+  const col=sc>=75?'var(--grn)':sc>=50?'var(--amb)':'var(--red)';
+  document.getElementById('reportContent').innerHTML=`<div style="max-width:880px;margin:0 auto">
+    <div style="background:linear-gradient(135deg,var(--s2),var(--s3));border-radius:var(--rl);padding:18px;margin-bottom:12px;border:1px solid rgba(255,255,255,.08)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div><div style="font-size:18px;font-weight:900;color:var(--tx)">${at.icon} ${at.name}</div>
+        <div style="font-size:10px;color:var(--tx3);margin-top:2px">${at.standard}</div>
+        <div style="font-size:12px;color:var(--tx2);margin-top:6px">🏢 ${audit.coName} | 👤 ${audit.aud} | 📅 ${audit.date}</div></div>
+        <div style="text-align:right"><div style="font-size:48px;font-weight:900;color:${col};line-height:1">${sc}%</div>
+        <div style="font-size:15px;font-weight:700;color:${col}">Grade: ${g}</div>
+        ${crits.length?`<div style="background:var(--rb);padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;color:var(--red);margin-top:4px">⚠️ ${crits.length} CRITICAL NC</div>`:`<div style="background:var(--gb);padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;color:var(--grn);margin-top:4px">✅ No Critical Issues</div>`}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px">
+        <div style="background:var(--gb);border-radius:var(--r);padding:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--grn)">${audit.ok||0}</div><div style="font-size:9px;color:var(--grn)">OK</div></div>
+        <div style="background:var(--rb);border-radius:var(--r);padding:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--red)">${audit.fail||0}</div><div style="font-size:9px;color:var(--red)">Fail</div></div>
+        <div style="background:var(--s2);border-radius:var(--r);padding:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--tx3)">${audit.na||0}</div><div style="font-size:9px;color:var(--tx3)">N/A</div></div>
+        <div style="background:var(--bb);border-radius:var(--r);padding:8px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--blu)">${(audit.total||0)-(audit.ok||0)-(audit.fail||0)-(audit.na||0)}</div><div style="font-size:9px;color:var(--blu)">Pending</div></div>
+      </div>
+    </div>
+    ${fails.length?`<div class="card" style="margin-bottom:12px"><div class="card-t">❌ Non-Conformances (${fails.length}${crits.length?' · '+crits.length+' Critical':''})</div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Finding</th><th>Reference</th><th>Priority</th><th>Action Required</th></tr></thead>
+    <tbody>${fails.map((it,i)=>`<tr><td style="font-weight:700;color:var(--tx)">${i+1}</td><td style="color:var(--tx);font-size:11.5px">${it.q}</td><td><span class="badge bg-b" style="font-size:9px">${it.ref}</span></td><td>${it.c?'<span class="badge bg-r">🔴 CRITICAL</span>':'<span class="badge bg-a">🟡 MAJOR</span>'}</td><td style="font-size:11px;color:var(--tx2)">${(audit.data?.[it.key]?.remark)||'Implement corrective action within 30 days'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+    <div class="card"><div class="card-t">📄 Required Documents</div><div style="display:flex;flex-wrap:wrap;gap:5px">${(at.docs||[]).map(d=>`<span class="badge bg-b">📄 ${d}</span>`).join('')}</div><div style="margin-top:10px;font-size:10.5px;color:var(--tx3)">Report: ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})} | Ref: ${audit.ref}</div></div>
+  </div>`;
+}
+
+function renderHistory(){
+  const el=document.getElementById('histBody');
+  if(!S.aud.length){el.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--tx3);padding:24px">No audits yet</td></tr>';return;}
+  el.innerHTML=S.aud.map(a=>{
+    const m=AM.find(x=>x.id===a.typeId);
+    const sc=a.score||0;
+    const col=sc>=75?'var(--grn)':sc>=50?'var(--amb)':'var(--red)';
+    const g=sc>=90?'A+':sc>=80?'A':sc>=70?'B+':sc>=60?'B':sc>=50?'C':'D';
+    return `<tr><td>${a.date||'—'}</td><td style="font-weight:600;color:var(--tx)">${a.coName||'—'}</td><td>${m?.icon||'📋'} ${m?.name||a.typeId}</td><td>${a.aud||'—'}</td><td style="font-weight:800;color:${col}">${sc}%</td><td><span class="badge" style="background:${col}22;color:${col}">${g}</span></td><td><button class="btn btn-r btn-sm" onclick="viewReport('${a.id}')">📄</button></td></tr>`;
+  }).join('');
+}
+function viewReport(id){const a=S.aud.find(x=>x.id===id);if(!a)return;renderReportPage(a);nav('reports');}
+
+// ═══ STATS & INIT ═══
+function updateStats(){
+  document.getElementById('d-emp').textContent=S.emp.length;
+  document.getElementById('d-aud').textContent=S.aud.length;
+  document.getElementById('d-co').textContent=S.co.length;
+  populateNewAuditCo();
+}
+
+function init(){
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('attDatePick').value=today;
+  document.getElementById('na_dt').value=today;
+  document.getElementById('pr_mon').value=today.substr(0,7);
+
+const qrSrc='qr.png';
+['qrPayImg','qrImgActivate'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.src=qrSrc;
+});
+
+  // Dashboard audit grid
+  document.getElementById('dashAtGrid').innerHTML=AM.map(m=>`<div class="at-card" onclick="navCheck('new-audit')" style="border-top:3px solid ${m.color}">
+    <div class="at-ico">${m.icon}</div><div class="at-name">${m.name}</div>
+    <div class="at-std" style="font-size:10px">${m.standard.split('/')[0].trim()}</div>
+    <div class="at-meta" style="margin-top:6px"><span class="badge bg-y">${m.total}</span><span class="badge bg-r">${m.critical} critical</span></div>
+  </div>`).join('');
+
+  // Audit type grid
+  document.getElementById('auditTypeGrid').innerHTML=AM.map(m=>`<div class="at-card" onclick="startAudit('${m.id}')" style="border-top:3px solid ${m.color}">
+    <div class="at-ico">${m.icon}</div><div class="at-name">${m.name}</div>
+    <div class="at-std">${m.standard}</div>
+    <div class="at-desc">${m.description}</div>
+    <div class="at-meta"><span class="badge bg-y">${m.total} items</span><span class="badge bg-r">${m.critical} critical</span><span class="badge bg-g">▶ Start</span></div>
+  </div>`).join('');
+
+  renderEmployees();renderKBGrid();renderLaws();renderDocGrid();renderClientGrid();updateStats();renderHistory();renderTraining();
+}
+</script>
+</body>
+</html>
